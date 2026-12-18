@@ -1,0 +1,24 @@
+{
+ "page_id": "S07",
+ "file": "2012_clarification_diagnostic_kits_typewriter.pdf",
+ "page": 1,
+ "status": "written by Claude, unverified",
+ "source": "testset/real/S07.txt",
+ "numbers": [
+  "110002",
+  "29",
+  "3/2012",
+  "09",
+  "13",
+  "2012",
+  "1",
+  "2",
+  "1",
+  "2",
+  "10",
+  "11"
+ ],
+ "dates": [
+  "2012-07-13"
+ ]
+}

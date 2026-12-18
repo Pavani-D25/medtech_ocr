@@ -1,0 +1,62 @@
+# Local paths and engine settings for the OCR evaluation.
+# All scripts read this file; nothing path-specific is hard-coded in scripts/.
+# D:\tesseract is used read-only: never write into it.
+
+[paths]
+input_dir      = "D:/medtech_ocr/input"
+manifest       = "D:/medtech_ocr/input/samples_manifest.tsv"
+data_dir       = "D:/medtech_ocr/data"
+work_dir       = "D:/medtech_ocr/work"        # rendered pages, OCR outputs (regenerable)
+docs_dir       = "D:/medtech_ocr/docs"
+model_cache    = "D:/medtech_ocr/.cache/models"  # PaddleOCR / EasyOCR weights (C: is nearly full)
+
+[tesseract]
+exe          = "D:/tesseract/Library/bin/tesseract.exe"
+# The default tessdata next to the exe has only eng+tha; the full set (incl. hin) is here:
+tessdata_dir = "D:/tesseract/share/tessdata"
+default_lang = "eng+hin"  # English first: Hindi-first settings misread Latin digits (see docs/step1_report.md)
+oem          = 1   # LSTM only
+psm          = 3   # automatic page segmentation
+timeout_s    = 300
+
+[model_cache_env]
+# Every library that downloads models is pointed at D: (C: is nearly full).
+# Applied by scripts/common.py before any engine is imported.
+PADDLE_PDX_CACHE_HOME = "D:/medtech_ocr/.cache/models/paddlex"
+PADDLE_HOME           = "D:/medtech_ocr/.cache/models/paddle"
+EASYOCR_MODULE_PATH   = "D:/medtech_ocr/.cache/models/easyocr"
+TORCH_HOME            = "D:/medtech_ocr/.cache/models/torch"
+HF_HOME               = "D:/medtech_ocr/.cache/models/huggingface"
+MODELSCOPE_CACHE      = "D:/medtech_ocr/.cache/models/modelscope"
+XDG_CACHE_HOME        = "D:/medtech_ocr/.cache/models/xdg"
+TMP                   = "D:/medtech_ocr/.cache/tmp"
+TEMP                  = "D:/medtech_ocr/.cache/tmp"
+
+[render]
+default_dpi = 300
+dpis        = [300, 400]
+
+[paddleocr]
+enabled = true
+# PaddleOCR language codes: "en" for English, "hi" for Devanagari (Hindi) + Latin
+langs   = ["en", "hi"]
+
+[llm]
+# Vision LLM served by Ollama in the team's Kaggle notebook, reached through a Cloudflare quick tunnel.
+# The quick-tunnel URL changes every time the notebook restarts: update it here.
+# Quick tunnels drop requests that send nothing for 100 s, so pages are sent as 2-3 horizontal strips
+# (cut at blank rows) with streaming on.
+url          = "https://cassette-going-stem-removable.trycloudflare.com"
+model        = "hf.co/unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M"
+strip_width  = 1600   # px; each strip is resized to this width
+max_strip_h  = 1400   # px after resizing; taller pages get more strips
+temperature  = 0
+num_ctx      = 16384
+timeout_s    = 900
+retries      = 3
+prompt = """Transcribe all text in this image exactly as printed, line by line, in reading order. Keep Hindi in Devanagari and English in Latin script. Copy every digit exactly as printed; do not correct, translate, summarise or add anything. Output only the transcription."""
+
+[easyocr]
+enabled = true
+langs   = ["hi", "en"]
+gpu     = false

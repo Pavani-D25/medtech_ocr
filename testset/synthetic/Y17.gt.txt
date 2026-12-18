@@ -1,0 +1,59 @@
+(B) Checklist for the grant of manufacturing license in Form MD-9 for additional
+Class C & Class D Medical Devices under Medical Devices Rules, 2017
+
+
+Form
+Type     Endorsement application in Form MD-7
+Section
+                                             Checklist Name
+  no.
+   1.0     Covering Letter
+   2.0     Application (Form MD-7)
+   3.0    Fee Challan
+   4     Copy of manufacturing license obtained under MDR-2017
+   5.0     Plant Master file as per Appendix I of Fourth Schedule of Medical Devices Rules, 2017
+     5.1  Undertaking from the manufacturer stating that there is no major change in the Plant master file
+   6.0     Quality Management System Requirements
+
+          Undertaking from the manufacturer stating that the manufacturing site is in
+     6.1  compliance with the provisions of the Fifth Schedule of Medical Devices Rules, 2017 for
+          manufacturing of applied product
+          Table the areas showing the environmental requirement for applied product as per Annexure
+     6.2
+       A of Fifth Schedule of Medical Devices Rules, 2017.
+         Device Master file in the line of Appendix II of Forth Schedule of Medical Devices
+   7.0
+          Rules, 2017
+     7.1  Executive Summary
+     7.2  Descriptive information of the device
+     7.3   Justification for the Medical Device Grouping
+     7.4  Product Specification, including variants and accessories
+           Substantial equivalence with reference to the predicate device or previous generations of the
+     7.5
+          device
+     7.6  Labelling information (Labels, Instruction for Use, etc)
+     7.7  Device Design and Manufacturing Information
+           Essential Principles checklist for demonstrating conformity to the Safety and Performance of
+     7.8
+           the Medical Device
+     7.9  Risk analysis and control summary
+    7.10   Verification and validation of the medical device
+    7.11   Biocompatibility validation data (if applicable)
+    7.12  Medicinal substances data (if device contains Drug)
+    7.13   Biological Safety (if applicable)
+    7.14   Sterilization Validation data (if applicable)
+    7.15  Software verification and validation (if software used)
+    7.16  Animal studies – Preclinical data (if any)
+    7.17   Stability study data (Real-time and Accelerated conditions)
+    7.18   Clinical evidence (if any)
+    7.19  Post Marketing Surveillance data (Vigilance reporting)
+          Batch Release Certificates or Certificate of Analysis for minimum 3 consecutive batches/
+    7.20
+          Software version release certificate
+   8.0    Any other additional documents
+   9.0     Test License obtained in Form MD-13 (if any)
+        Copy of Permission in Form MD-27 (incase of Medical device which does not have Predicate
+  10     medical device)
+
+
+                                                               Page 3 of 4

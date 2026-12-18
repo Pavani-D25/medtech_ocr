@@ -1,0 +1,14 @@
+# GROUND TRUTH STATUS: written by Claude, unverified.
+# Numbers and dates are extracted from the non-comment lines below; edit them to correct.
+# Lines starting with # are ignored. Image: S14.png
+# Source: transcribed by Claude from the page image (number/date-bearing snippets only).
+# S14 2024_seminar_brochure_photo.pdf p1 — transcribed by eye from 400 dpi render (printed text only; photo signage excluded).
+Date : 3rd September, 2024
+Time : 10:00 AM - 1:30 PM
+Venue : Lecture Theatre-1, Nehru Hospital, Sector-12, Chandigarh-160012
+Registration Fee : Rs 2000 (Including GST)
+Account No. : 21860100013540
+IFSC Code : BARB0SANGHA
+Bank : 110012204
+8878453746, 0120-2783400
+Sector-23, Raj Nagar Ghaziabad, Uttar Pradesh - 201002

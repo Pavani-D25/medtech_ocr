@@ -1,0 +1,20 @@
+{
+ "page_id": "S13",
+ "file": "2018_notice_ASR_hip_implants.pdf",
+ "page": 1,
+ "status": "written by Claude, unverified",
+ "source": "testset/real/S13.txt",
+ "numbers": [
+  "29",
+  "03/2018",
+  "389",
+  "110002",
+  "11.09.2018",
+  "110002",
+  "011-23216367",
+  "315"
+ ],
+ "dates": [
+  "2018-09-11"
+ ]
+}

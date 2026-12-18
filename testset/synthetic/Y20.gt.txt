@@ -1,0 +1,64 @@
+                           Intended to clean (incl. rinsing, cleaning, testing and
+     Haemodialyzer        record   keeping    of   process)   and    disinfect
+12                                                     C
+     reprocessing system   haemodialysis dialyzers after each use so that they
+                        can be reused.
+                    A filter used in the process of haemofiltration, to allow
+13   Haemofilters             for the removal of toxins and/or the replacement of    C
+                                electrolytes.
+     Hemodiafiltration     A  device  used   for  blood   purification  with  a
+14                                                     C
+     system                 hemodiafilter.
+     Hemodialysis blood     Sterilized blood  tubing  intended  for  hemodialysis
+     tubing/Extracorporeal   (including hemofiltration and hemodiafiltration).
+15                                                          B
+     systems for blood
+      purification
+     Hollow-fibre           Hollow fiber filter intended to remove impurities/fluid
+16   haemodialysis         from the blood of a patient via haemodialysis machine.    C
+      dialyser
+                    A dedicated system designed to support and maintain
+     Kidney donor-organ
+                       a donated kidney organ during transport from the
+17   preservation/transport                                      C
+                         donor to the receiver hospital where the organ will be
+     system
+                            transplanted into the recipient.
+                    A filter intended to be placed in the urinary duct to
+18   Kidney stone filter      prevent a renal stone from moving from the kidney into    C
+                            the bladder.
+                           Intended to function as a channel for insertion of the
+                              laser  fibre  of a  laser beam  guide  (e.g.,  of a
+     Laser lithotripsy        general/multiple    surgical    laser   system)    in
+19                                                          B
+      fibre/suction guide     nephroscope, and for removal of debris (e.g., fluid,
+                                 calculi fragments) when connected  to a vacuum
+                            source.
+                           Intended to prepares dialysis fluid for hemodialysis
+      Multi-patient dialysis
+20                         using an artificial kidney, capable of supplying dialysis    C       fluid delivery system
+                                    fluid for two or more patients.
+                           Intended to connect (devices of different makers and
+     Peritoneal dialysis    makes devices compatible with each other) a catheter
+21                                                          B
+     catheter adaptor         for  peritoneal  lavage  to an  external  device  that
+                      manages dialysates.
+                    A guidewire used temporarily for correction of the     Peritoneal dialysis
+22                                                          B                              position of a peritoneal dialysis catheter.     catheter guidewire
+                           Intended to heat the dialysate to within on degree, of
+     Peritoneal dialysis     kidney  patient who  is on  continuous ambulatory
+23                                                     C
+     dialysate warmer       peritoneal dialysis (CAPD), body temperature prior to
+                               infusion.
+     Peritoneal dialysis     intended for ultraviolet irradiation for disinfection of
+24   ultraviolet irradiation   components of peritoneal dialysis transfer tube set.      B
+      unit
+     Reverse Osmosis      Intended to be used with haemodialysis to produce
+     Unit (for dialysis)       water through reverse osmosis with quality suitable for25                                                     C
+                        use with haemodialysis equipment.
+
+
+
+
+
+                                                                                      Page 2 of 4

@@ -1,0 +1,51 @@
+                  Area, Jaipur
+234    2)        M/S. Dr. Surgical, J-1024, I.I.D., Khushkhera Indl. Area, Bhiwadi, Dist. Alwar
+235    3)        M/S. Vitromed Healthcare, A-27, Industrial Estate, 22 Godam,
+                   Jaipur(Rajasthan).
+236    4)        M/S. Poly Medicure, Plot No. PA-0101-019, Mahindra World City, Special
+               Economic Zone (SEZ), Light Engineering Sector, Jaipur.
+237    5)        M/S. Lifeline Systems Pvt Ltd., G1-98, RICO Ind Area, Chopanki, Bhiwandi,
+                   Dist Alwar, Rajasthan
+                                       Tamil Nadu
+238    1)        M/S. AI Optics Ltd, B - 45 & B - 46, New No. 24 & 26), Vallalar Street, MMDA
+                 Colony, Arumbakkam - 600 106
+239    2)        M/S. Excel Optics Pvt Ltd, 15A & 15B, 2nd Street, Loganathan Nagar,
+                Choolaimedu - 600 094
+240    3)        M/S. General Surgical Company (India) Pvt Ltd, 43 - F, Tass Industrial Estate,
+               Ambattur - 600 098
+241    4)        M/S. Global Opthalmic Pvt Ltd, Plot No. 3, First Main Road, Sri Ramasamaji
+                 Nagar, Extension Vellanoor Village, Ambattur Taluk, Thiruvallur District -600
+               062
+242    5)        M/S. TTK Healthcare (Ortho Division), 290, SIDCO Industrial Estate,
+               Ambattur - 98
+243    6)        M/S.. Aurolab, No. 1, Sivagangai MAIN Road, Verrapanjan, Madurai –625020
+244    7)        M/S. SIDD Life Sciences Pvt Ltd, Plot No. 4, NH-7, MMDA Industrial Estate, -
+               603 209
+245    8)        M/S. Excellent Hi-Care Pvt Ltd., No.58/5A, Induira Nagar Extension,
+               Pattanam Village, Ural P.O. Tinidivanam Taluk, Villipuram Dist - 604 001
+246    9)        M/S. Freedom Opthalmic Pvt Ltd., Plot No.31, Phase 1, SIPCOT Industrial
+                Complex, Dist -635 126
+247   10)       M/S. Peekay Mediequip Ltd, No. 131, Sengipatti Village, Thanjavur Trichy
+                Road, Thirumalasamudram- 613 402
+248   11)       M/S. Sisco Medical Devices, Ramapuram
+249   12)       M/S. Jam Surgical Company Pvt Ltd., Survey No. 119/3C, Panakottur Village,
+                 Maraimalai Nagar Chengalpet Taluka, Kanchipuram, Dist-603209
+250   13)       M/S.. Medevis Rubplast India Pvt Ltd., Door No.4/59-1,SF No. 339/1,
+                 Kovilpalayam, Pollachi-642110
+251   14)       M/S. Synkromax Biotech Pvt Ltd., MDPL Research Centre, Ground Floor-South
+              West Wing(Biotech Laboratory), Plot No.788/1, Irulapalayam Village,
+               Kuthambakkam, Thiruvallar Dist., Tamilnandu -600124
+252   15)      M/S. Jam Surgical Company Pvt Ltd., Survey No. 119/3C, Panakottur Village,
+                Maraimalai Nagar Chengalpet Taluka, Kanchipuram, Dist-603209
+                                      Telangana
+253    1)        M/S. Amar Immuno Diagnostics Ltd, Jubilee Hills, Hyderabad.
+254    2)        M/S.. Breathe Health Care, Road No. 10, Phase – II, Balanagar, Hyderabad
+255    3)        M/S.. Relisys Medical Devices Limited, Survey No. 312, Pocharam Road,
+                 Mangalpally (V), Ibrahimpatnam (M), RR Dist.-501 510
+256    4)       M/.Sangam Healthcare Products Limited, Sy.No.182, Yellampet (V), Medchal
+                Mandal, R. R. Dist
+                                       Uttar Pradesh
+257    1)        M/S. G. Surgiwear, Rasalpoor, Jahanganj, Shahjahanpur, U.P.
+258    2)        M/S. Wellmed International Industries Pvt. Ltd., A#176-177, Sector-63, Noida-
+               201301
+259    3)        M/S. B.L. Lifesciences Pvt. Ltd., D-31, Site-IV, Kasna, Greater Noida,

@@ -1,0 +1,46 @@
+# GROUND TRUTH STATUS: written by Claude, unverified.
+# Numbers and dates are extracted from the non-comment lines below; edit them to correct.
+# Lines starting with # are ignored. Image: T05.png
+# Source: lines with digits from the PDF text layer (Hindi month names repaired by script;
+# Hindi words in this text layer are otherwise garbled by a legacy font encoding).
+# T05 cdsco_device_guidance_12p.pdf p1
+(September, 2016)
+1.
+1
+2.
+6
+3.
+2
+4.
+146
+5.
+26
+6.
+4
+7.
+1
+8.
+12
+9.
+10
+10.
+4
+11.
+17
+12.
+1
+13.
+3
+14.
+5
+15.
+15
+16.
+4
+17.
+18
+18.
+5
+19.
+4
+284

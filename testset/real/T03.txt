@@ -1,0 +1,29 @@
+# GROUND TRUTH STATUS: written by Claude, unverified.
+# Numbers and dates are extracted from the non-comment lines below; edit them to correct.
+# Lines starting with # are ignored. Image: T03.png
+# Source: lines with digits from the PDF text layer (Hindi month names repaired by script;
+# Hindi words in this text layer are otherwise garbled by a legacy font encoding).
+# T03 2019_gazette_hindi_english.pdf p1
+2350 GI/2021
+(1)
+रजजस्ट्री सं. डी.एल.- 33004/99
+REGD. No. D. L.-33004/99
+भाग II—खण् ड 3—उप-खण् ड (i)
+PART II—Section 3—Sub-section (i)
+नई ददल् ली, 9 अप्रैल, 2021
+सा.का.जन. 282(अ).—राष्ट्रीय जचदकत्सा आयोग अजधजनयम, 2019 (2019 का 30) की धारा 56 की उप-धारा
+(2) के खंड (ञ) और (त) द्वारा प्रदत्त िजियों का प्रयोग करते हुए, केंद्र सरकार राष्ट्रीय जचदकत्सा आयोग, स्ट्वायत्त बोडड
+व्यावसाजयक और वाजणजययक जनयोजन की घोषणा) जनयम, 2019 को संिोजधत करने के जलए एतद्द्वारा जनिखिजलजखत जनयम
+1.
+(1) इन जनयमों को राष्ट्रीय जचदकत्सा आयोग, स्ट्वायत्त बोडड (चौथे सदस्ट्य की जनयुजि की रीजत और अध्यक्ष और
+जनयम, 2021 कहा जाएगा।
+(2) ये जनयम ददनांक 25 सितंबर, 2020 से प्रवृत होंगे।
+2.
+भत्ते और सेवा के अनुबंध एवं ितें, और आजस्ट्तयों, व्यावसाजयक और वाजणजययक जनयोजन की घोषणा) जनयम, 2019” में
+जनयम 4 में, उप-जनयम (2) में जनिखिजलजखत स्ट्पष्टीकरण अंतैःस्ट्थाजपत दकया जाएगाैः-
+सं.   225]
+नई ददल्ली, मंगलवार, अप्रैल 20, 2021/चैत्र 30, 1943
+No. 225]
+NEW DELHI, TUESDAY, APRIL 20, 2021/CHAITRA 30, 1943
+सी.जी.-डी.एल.-अ.-22042021-226709
+CG-DL-E-22042021-226709

@@ -1,0 +1,21 @@
+{
+ "page_id": "S12",
+ "file": "form_with_table_grid.pdf",
+ "page": 1,
+ "status": "written by Claude, unverified",
+ "source": "testset/real/S12.txt",
+ "numbers": [
+  "01-05",
+  "5",
+  "4",
+  "3",
+  "2",
+  "1",
+  "100",
+  "55",
+  "60",
+  "01",
+  "05"
+ ],
+ "dates": []
+}

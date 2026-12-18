@@ -1,0 +1,27 @@
+folder,file,pages,manifest_pages,bytes,sha256_ok,pages_with_text_layer,devanagari_chars,latin_chars,median_image_dpi,producer
+scanned,2006_gazette_english_two_columns.pdf,7,7,759571,True,0,0,0,300,Acrobat 4.05 Scan Plug-in for Windows
+scanned,2010_gazette_hindi.pdf,22,22,696847,True,0,0,0,200,OmniPage CSDK 15.5
+scanned,2010_letter_low_contrast.pdf,1,1,63374,True,0,0,0,200,RICOH Aficio MP 5002
+scanned,2012_clarification_diagnostic_kits_typewriter.pdf,1,1,205741,True,0,0,0,300,PDFlib 4.0.1 (C++/Win32)
+scanned,2012_gazette_hindi.pdf,14,14,3009319,True,0,0,0,300,
+scanned,2012_letter_old_scan.pdf,1,1,393602,True,0,0,0,200,Microsoft® Office Word 2007
+scanned,2018_notice_ASR_hip_implants.pdf,1,1,404541,True,0,0,0,200,HP Scan Extended Application
+scanned,2021_notice_faded_skewed.pdf,1,1,478566,True,0,0,0,200,HP Scan Extended Application
+scanned,2024_circular_class_C_D_licensing.pdf,1,1,411858,True,0,0,0,200,HP Scan Extended Application
+scanned,2024_circular_device_testing_labs.pdf,1,1,438425,True,0,0,0,200,HP Scan Extended Application
+scanned,2024_seminar_brochure_photo.pdf,2,2,1550660,True,0,0,0,301,
+scanned,2025_circular_subsequent_importer.pdf,1,1,487941,True,0,0,0,300,Acrobat Distiller 20.0 (Windows)
+scanned,2025_merged_classification_list_279p.pdf,279,279,34386775,True,189,0,360999,164,Microsoft: Print To PDF
+scanned,2026_order_with_table.pdf,4,4,1621322,True,0,0,0,200,HP Scan Extended Application
+scanned,form_with_table_grid.pdf,3,3,930295,True,0,0,0,300,secPdfProducer
+scanned,gazette_hindi_english_small_print.pdf,1,1,58264,True,0,0,0,300,Adobe Acrobat 6.0 Paper Capture
+text_pdfs,2017_cdsco_device_document.pdf,4,4,620493,True,4,0,5216,,Microsoft® Word 2016
+text_pdfs,2019_gazette_hindi_english.pdf,4,4,1983855,True,4,2937,3828,,iTextSharp™ 5.5.13.1 ©2000-2019 iText Group NV (AGPL-version)
+text_pdfs,2020_cdsco_device_document.pdf,5,5,761795,True,4,0,7489,200,Microsoft® Word 2016
+text_pdfs,2022_gazette_hindi_english_device.pdf,2,2,1248767,True,2,1025,1402,,iTextSharp™ 5.5.13.1 ©2000-2019 iText Group NV (AGPL-version)
+text_pdfs,2023_cdsco_device_document.pdf,10,10,232148,True,10,0,7974,,Microsoft® Word 2019
+text_pdfs,2025_cdsco_document.pdf,6,6,180473,True,6,0,6445,,Microsoft® Word 2019
+text_pdfs,2025_gazette_hindi_english.pdf,2,2,551120,True,2,1041,1506,,iTextSharp™ 5.5.13.1 ©2000-2019 iText Group NV (AGPL-version)
+text_pdfs,2025_gazette_hindi_english_device.pdf,3,3,1603632,True,3,1821,2298,,iTextSharp™ 5.5.13.1 ©2000-2019 iText Group NV (AGPL-version)
+text_pdfs,2026_gazette_hindi_english.pdf,4,4,745773,True,4,2622,2734,,iTextSharp™ 5.5.13.1 ©2000-2019 iText Group NV (AGPL-version)
+text_pdfs,cdsco_device_guidance_12p.pdf,12,12,411844,True,12,0,21681,,Microsoft® Word 2010

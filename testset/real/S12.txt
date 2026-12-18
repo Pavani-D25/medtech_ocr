@@ -1,0 +1,10 @@
+# GROUND TRUTH STATUS: written by Claude, unverified.
+# Numbers and dates are extracted from the non-comment lines below; edit them to correct.
+# Lines starting with # are ignored. Image: S12.png
+# Source: transcribed by Claude from the page image (number/date-bearing snippets only).
+# S12 form_with_table_grid.pdf p1 — transcribed by eye from 400 dpi render.
+(Rating from 01-05 means
+5 4 3 2 1
+Total marks obtained X 100
+Maximum marks (55 or 60)
+F01(SYS-P-05)

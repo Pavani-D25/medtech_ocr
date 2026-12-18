@@ -1,0 +1,13 @@
+# Environment and caches (large, regenerable; C: is nearly full so all live on D:)
+.venv/
+.cache/
+__pycache__/
+
+# Regenerable intermediates: rendered pages and raw OCR outputs
+work/
+
+# Source PDFs are not versioned here (52 MB); input/samples_manifest.tsv holds their SHA-256
+input/**/*.pdf
+
+# Synthetic images are rebuilt by scripts/synthetic.py; the ground-truth text is kept
+testset/synthetic/*.png

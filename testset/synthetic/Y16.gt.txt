@@ -1,0 +1,55 @@
+(A) Checklist for the grant of manufacturing license in Form MD-9 for Class C &
+   Class D Medical Devices under Medical Devices Rules, 2017
+
+
+Form
+Type:                                Fresh application in Form MD-7
+ Section
+                                                 Checklist Name
+   no.
+   1.0     Covering Letter
+   2.0     Application (Form MD-7)
+   3.0    Fee Challan
+   4.0      Details of the constitution of the firm along with the relevant documents
+   5.0    The Establishment /Site ownership /Tenacy Agreement
+   6.0     Plant Master file as per Appedix I of Fourth Schedule of MDR, 2017
+      6.1  General Information of the facility
+      6.2   Personnel- Organisation chart
+      6.3  Personnel -Qualification, Experience and responsibilities
+      6.4  Premises and Facilities
+      6.5  Plant Layout of premise with indication of scale
+      6.6   List of equipments and instruments used for manufacturing and testing
+      6.7  Sanitation
+      6.8  Production
+      6.9  Quality Assurance
+    6.10.  Storage
+    6.11  Documentation
+   7.0     Quality Management System Requirements
+          Undertaking from the manufacturer stating that the manufacturing site is in
+      7.1
+          compliance with the provisions of the Fifth Schedule of MDR, 2017
+      7.2  Quality Manual
+      7.3  Control of Documents
+      7.4  Control of Records
+      7.5  Management Responsibility
+      7.6  Resource management
+      7.7  Control of production and service provision
+      7.8   Internal Audit System
+      7.9  Control of nonconfomting product
+    7.10  Corrective Action and Preventive Action
+          Table the areas showing the environmental requirement for Medical Devices as per
+    7.11
+          Annexure A of Fifth Schedule of MDR, 2017.
+   8.0    Device Master file in the line of Appendix II of Fourth Schedule of MDR, 2017
+      8.1  Executive Summary
+      8.2  Descriptive information of the device
+      8.3   Justification for the Medical Device Grouping
+      8.4  Product Specification, including variants and accessories
+            Substantial equivalence with reference to the predicate device or previous generations of
+      8.5
+           the device
+      8.6  Labelling information (Labels, Instruction for Use, etc)
+      8.7  Device Design and Manufacturing Information
+
+
+                                                              Page 1 of 4

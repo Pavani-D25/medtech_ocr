@@ -1,0 +1,60 @@
+                                                                 Appendix A
+                      File No. 29/Misc./03/2020-DC (143)
+                 Drugs Controller General (India)
+                    Directorate General of Health Services
+                Central Drugs Standard Control Organisation
+              FDA Bhawan, Kotla Road, New Delhi
+                                 NOTICE
+
+           Classification of Medical devices pertaining to Nephrology and Renal Care
+
+ S.   Medical Device                                            Risk
+                                    Intended UseNo.     Name                                               Class
+                            Intended to maintain stable contact between the skin
+     Absorbable          and the peritoneal dialysis catheter, and prevents
+ 1   peritoneum catheter    bacterial invasion from the  outlet.  It  is embedded    D
+       cuff                  subcutaneously at the outlet of the peritoneal dialysis
+                               catheter.
+     Automated peritoneal  An  active  medical  devices  intended  to  perform
+ 2                                                      C       dialysis system         peritoneal dialysis.
+      Urinary stone          Intended to remove urinary stones (renal calculi) from
+ 3                                                          B       retrieval basket        the body during an endoscopic procedure.
+      Chair, Haemodialysis,  Intended to support the patient in a seated or reclined
+ 4    Electrically            posture during haemodialysis procedures.            A
+     powered/Manual.
+      Collagen-containing   A cuff that consists of biodegradable porous material
+      peritoneum            containing  collagen,  intended  to  be  embedded
+ 5                                                      D
+      absorbable catheter    subcutaneously at the outlet of the peritoneal dialysis
+       cuff                     catheter.
+     Crimp for plier,        Intended  to manipulate the arteriovenous shunt of
+ 6                                                          A      Haemodialysis         patients required hemodialysis.
+                            Intended to connect between a dialysis fluid circuit and
+ 7   Dialyser connector                                           B
+                                dialyzer, etc.
+                            Intended  to  filtrates the blood and separates the
+                           plasma, and  extracts  specific  substances  in  the
+      Dialysis apheresis     plasma (e.g., LDL-cholesterol). Then, the plasma is
+ 8                                                      C
+       unit, Therapeutic      passed through the filtration column in the device and
+                             the specific substances that are combined with various
+                             substrates are extracted.
+                            Intended  in hemoperfusion  machine to thoroughly
+      Disposable          remove the endogenous and exogenous materials
+ 9   Hemoperfusion       such  as  residual  drugs,  toxins  and  metabolic    C
+      Cartridge             substances in patients by means of adsorption of
+                               synthetic resin and extracorporeal blood circulation.
+                            Intended to determine the concentration of dialysis
+       Electrical conductivity
+                                     fluid supplied to a dialyzer based on the measurement
+ 10  measuring instrument                                      C
+                                of electrical conductivity of dialysis fluid (usually  it is
+       for dialysis fluid
+                                  electrically measured)
+                            Intended  for  the  visual  examination  of  internal
+      Flexible fibreoptic      structures and treatment of the kidney (eg: renal
+ 11                                                          B
+     nephroscope           calcus) by inserting percutaneously  into the renal
+                                pelvis during nephroscopy.
+
+                                                                                        1 of 4

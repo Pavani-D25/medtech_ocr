@@ -1,0 +1,24 @@
+# GROUND TRUTH STATUS: written by Claude, unverified.
+# Numbers and dates are extracted from the non-comment lines below; edit them to correct.
+# Lines starting with # are ignored. Image: T02.png
+# Source: lines with digits from the PDF text layer (Hindi month names repaired by script;
+# Hindi words in this text layer are otherwise garbled by a legacy font encoding).
+# T02 2026_gazette_hindi_english.pdf p1
+94  GI/2026
+(1)
+रजिस्ट्री सं. डी.एल.- 33004/99
+REGD. No. D. L.-33004/99
+भाग II—खण् ड 3—उप-खण् ड (ii)
+PART II—Section 3—Sub-section (ii)
+नई दिल्ली, 5 जनवरी, 2026
+का.आ. 85(अ).— केंद्र सरकार, अजखल भारतीय आयुर्विज्ञान संस्ट्थान (संिोधन) अजधजनयम, 2012
+(2012 का 37) द्वारा यथा संिोजधत अजखल भारतीय आयुर्विज्ञान संस्ट्थान अजधजनयम, 1956 (1956 का 25) की धारा 4
+I. धारा 4 के खंड (क) के तहत सिस्ट्य:
+II. धारा 4 के खंड (ड़) के तहत सिस्ट्य:
+III. धारा 4 के खंड (च) के तहत सिस्ट्य:
+सं.   75]
+नई दिल्ली, मंगलवार, जनवरी 6, 2026/पौष  16, 1947
+No. 75]
+NEW DELHI,  TUESDAY, JANUARY 6, 2026/PAUSHA 16, 1947
+सी.जी.-डी.एल.-अ.-09012026-269219
+CG-DL-E-09012026-269219

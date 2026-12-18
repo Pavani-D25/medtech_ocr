@@ -1,0 +1,24 @@
+# GROUND TRUTH STATUS: written by Claude, unverified.
+# Numbers and dates are extracted from the non-comment lines below; edit them to correct.
+# Lines starting with # are ignored. Image: T01.png
+# Source: lines with digits from the PDF text layer (Hindi month names repaired by script;
+# Hindi words in this text layer are otherwise garbled by a legacy font encoding).
+# T01 2025_gazette_hindi_english_device.pdf p1
+2744 GI/2025
+(1)
+रजिस्ट्री सं. डी.एल.- 33004/99
+REGD. No. D. L.-33004/99
+भाग II—खण् ड 3—उप-खण् ड (i)
+PART II—Section 3—Sub-section (i)
+नई दिल्ली, 25 अप्रैल, 2025
+सा.का.जन. 260(अ).— राष्ट्रपजत, संजवधान के अनुच्छेि 309 के परंतुक द्वारा प्रित्त िजियों का प्रयोग करते हुए,
+युजि ऊर्धवााधर में (समूह “क” और “ख” पि) भती जनयम 2024 का संिोधन करने के जलए जनम्नजलजखत जनयम बनाते हैं;
+1. संजिप्त नाम और प्रारंभ.- (1)  इन जनयमों का संजिप्त नाम स्ट्वास्ट््य और पररवार कल्याण मंत्रालय, स्ट्वास्ट््य सेवा
+जनयम 2025 है।
+(2)
+सं.    221]
+नई दिल्ली, िुक्रवार, अप्रैल 25, 2025/वैिाख 5, 1947
+No.  221]
+NEW DELHI, FRIDAY, APRIL 25, 2025/VAISAKHA 5, 1947
+सी.जी.-डी.एल.-अ.-25042025-262688
+CG-DL-E-25042025-262688

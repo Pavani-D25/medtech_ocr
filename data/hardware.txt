@@ -1,0 +1,7 @@
+Collected 2026-12-18 (PowerShell Win32_* + nvidia-smi)
+OS:   Windows 11 Home Single Language
+CPU:  12th Gen Intel Core i7-12650H, 10 cores / 16 threads
+RAM:  15.7 GB
+Disk: C: 9.5 GB free of 200 GB (96% full); D: 277.3 GB free of 376.5 GB; E: 373.0 GB free
+GPU:  NVIDIA GeForce RTX 3050 Laptop GPU, 4 GB (yes) + Intel UHD Graphics
+Note: all engines in step 1 ran on CPU (CPU wheels of torch / paddlepaddle).

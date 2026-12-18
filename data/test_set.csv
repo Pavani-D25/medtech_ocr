@@ -1,0 +1,20 @@
+page_id,folder,file,page,gt_source,challenge
+S01,scanned,2010_gazette_hindi.pdf,1,manual,Hindi gazette; Latin digits inside Hindi lines; 200 dpi source
+S02,scanned,2012_gazette_hindi.pdf,1,manual,Hindi gazette; dense Hindi body
+S03,scanned,gazette_hindi_english_small_print.pdf,1,manual,bilingual two-column small print
+S04,scanned,2006_gazette_english_two_columns.pdf,1,manual,English two-column gazette with numbered list
+S05,scanned,2010_letter_low_contrast.pdf,1,manual,low contrast letter; 200 dpi
+S06,scanned,2012_letter_old_scan.pdf,1,manual,old scan letter
+S07,scanned,2012_clarification_diagnostic_kits_typewriter.pdf,1,manual,typewriter font; stamped date
+S08,scanned,2021_notice_faded_skewed.pdf,1,manual,faded and skewed
+S09,scanned,2026_order_with_table.pdf,1,manual,order with table; skewed scan
+S10,scanned,2024_circular_class_C_D_licensing.pdf,1,manual,clean modern circular; stamped date
+S11,scanned,2025_merged_classification_list_279p.pdf,3,manual,notice from merged list; 164 dpi source
+S12,scanned,form_with_table_grid.pdf,1,manual,form with table grid
+S13,scanned,2018_notice_ASR_hip_implants.pdf,1,manual,public notice with phone numbers and dates
+S14,scanned,2024_seminar_brochure_photo.pdf,1,manual,colour brochure photo
+T01,text_pdfs,2025_gazette_hindi_english_device.pdf,1,text_layer,rendered born-digital bilingual gazette
+T02,text_pdfs,2026_gazette_hindi_english.pdf,1,text_layer,rendered born-digital bilingual gazette
+T03,text_pdfs,2019_gazette_hindi_english.pdf,1,text_layer,rendered born-digital bilingual gazette
+T04,text_pdfs,2022_gazette_hindi_english_device.pdf,1,text_layer,rendered born-digital bilingual gazette
+T05,text_pdfs,cdsco_device_guidance_12p.pdf,1,text_layer,rendered born-digital English guidance
