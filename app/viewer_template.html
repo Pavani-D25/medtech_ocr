@@ -1,0 +1,295 @@
+<title>CDSCO OCR Viewer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Devanagari:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap">
+<style>
+:root {
+  --bg: #f3f5f8;
+  --surface: #ffffff;
+  --sunk: #e9edf3;
+  --ink: #18202e;
+  --muted: #5b6577;
+  --rule: #d6dce6;
+  --accent: #2c46a0;
+  --accent-soft: #e3e8f8;
+  --date: #1f6b5c;
+  --date-soft: #dcf0ea;
+  --num-soft: #e7ebf3;
+  --flag: #9a5b00;
+  --flag-soft: #fdecc8;
+  --good: #23704a;
+  --sans: "IBM Plex Sans", "IBM Plex Sans Devanagari", "Nirmala UI", "Segoe UI", system-ui, sans-serif;
+  --serif: "IBM Plex Serif", Georgia, "Times New Roman", serif;
+  --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #11151d; --surface: #181e29; --sunk: #202836; --ink: #e5e9f1; --muted: #9aa4b6;
+    --rule: #2c3547; --accent: #9db1f5; --accent-soft: #26305a; --date: #7fd1bd; --date-soft: #173a33;
+    --num-soft: #263044; --flag: #f2b54c; --flag-soft: #3e2c0c; --good: #7fd19f;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #11151d; --surface: #181e29; --sunk: #202836; --ink: #e5e9f1; --muted: #9aa4b6;
+  --rule: #2c3547; --accent: #9db1f5; --accent-soft: #26305a; --date: #7fd1bd; --date-soft: #173a33;
+  --num-soft: #263044; --flag: #f2b54c; --flag-soft: #3e2c0c; --good: #7fd19f;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 14px; line-height: 1.5; }
+.wrap { max-width: 1440px; margin: 0 auto; padding-inline: 16px; padding-block: 16px 40px; display: grid; gap: 16px; }
+header.top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; padding-block: 8px; border-bottom: 1px solid var(--rule); }
+.brand h1 { font-family: var(--serif); font-weight: 600; font-size: 24px; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+.brand p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+.stats { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.stat { display: grid; }
+.stat b { font-family: var(--mono); font-weight: 500; font-size: 18px; font-variant-numeric: tabular-nums; }
+.stat span { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.layout { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 16px; align-items: start; }
+nav.pages { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; display: grid; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); max-height: calc(100vh - 24px); overflow: hidden; grid-template-rows: auto minmax(0, 1fr); }
+.search { padding: 10px; border-bottom: 1px solid var(--rule); }
+.search input { width: 100%; font: inherit; padding: 7px 10px; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg); color: var(--ink); }
+.search input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.list { overflow-y: auto; }
+.item { display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 2px 8px; width: 100%; text-align: left; font: inherit; color: inherit; background: none; border: 0; border-bottom: 1px solid var(--rule); padding: 9px 12px; cursor: pointer; }
+.item:hover { background: var(--sunk); }
+.item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.item[aria-current="true"] { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
+.item .pid { font-family: var(--mono); font-size: 12px; color: var(--muted); grid-row: span 2; padding-top: 1px; }
+.item .t { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.item .s { font-size: 12px; color: var(--muted); display: flex; gap: 8px; flex-wrap: wrap; }
+.dot { display: inline-flex; align-items: center; gap: 4px; }
+.dot::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--good); }
+.dot.warn::before { background: var(--flag); }
+main.doc { display: grid; gap: 14px; min-width: 0; }
+.dochead { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 14px 16px; display: grid; gap: 6px; }
+.dochead .row1 { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.dochead h2 { font-family: var(--serif); font-weight: 600; font-size: 20px; margin: 0; word-break: break-word; }
+.pill { font-size: 12px; font-weight: 500; padding: 2px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+.pill.scan { background: var(--sunk); color: var(--muted); }
+.meta { color: var(--muted); font-size: 13px; display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 14px; align-items: start; }
+.viewer { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 10px; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); display: grid; gap: 8px; }
+.viewer .imgbox { max-height: calc(100vh - 90px); overflow: auto; border-radius: 4px; background: var(--sunk); }
+.viewer img { display: block; width: 100%; cursor: zoom-in; }
+.viewer.zoom img { width: 200%; max-width: none; cursor: zoom-out; }
+.viewer .hint { font-size: 12px; color: var(--muted); }
+.panel { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; min-width: 0; }
+.tabs { display: flex; border-bottom: 1px solid var(--rule); overflow-x: auto; }
+.tabs button { font: inherit; font-weight: 500; color: var(--muted); background: none; border: 0; border-bottom: 2px solid transparent; padding: 11px 16px; cursor: pointer; white-space: nowrap; }
+.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+.tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.tabbody { padding: 16px; display: grid; gap: 16px; }
+.kv { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 10px 16px; margin: 0; }
+.kv dt { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); padding-top: 3px; }
+.kv dd { margin: 0; word-break: break-word; }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font-family: var(--mono); font-size: 12.5px; padding: 2px 8px; border-radius: 4px; background: var(--num-soft); }
+.chip.date { background: var(--date-soft); color: var(--date); }
+.chip.flag { background: var(--flag-soft); color: var(--flag); }
+.none { color: var(--muted); font-style: italic; }
+.big { font-size: 17px; font-weight: 600; }
+table.dates { border-collapse: collapse; width: 100%; font-size: 13px; }
+table.dates th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 500; padding: 4px 8px 6px 0; border-bottom: 1px solid var(--rule); }
+table.dates td { padding: 6px 8px 6px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.tablewrap { overflow-x: auto; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.btn { font: inherit; font-weight: 500; font-size: 13px; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--rule); background: var(--bg); color: var(--ink); cursor: pointer; }
+.btn:hover { border-color: var(--accent); }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.toast { font-size: 12px; color: var(--good); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--muted); align-items: center; }
+.ocrtext { font-family: var(--sans); font-size: 14px; line-height: 1.75; white-space: pre-wrap; word-break: break-word; margin: 0; max-height: 70vh; overflow: auto; padding: 12px; background: var(--bg); border-radius: 6px; border: 1px solid var(--rule); }
+.ocrtext.raw { font-family: var(--mono); font-size: 12.5px; line-height: 1.6; }
+mark { background: var(--num-soft); color: inherit; border-radius: 3px; padding: 0 2px; font-family: var(--mono); font-size: 0.92em; }
+mark.date { background: var(--date-soft); color: var(--date); }
+mark.num-diff { background: var(--flag-soft); color: var(--flag); outline: 1px solid var(--flag); }
+.cmpgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.cmp { border: 1px solid var(--rule); border-radius: 6px; padding: 10px 12px; display: grid; gap: 2px; }
+.cmp b { font-family: var(--mono); font-size: 20px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.cmp span { font-size: 12px; color: var(--muted); }
+.cmp.warn b { color: var(--flag); }
+h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); margin: 0 0 8px; font-weight: 600; }
+details summary { cursor: pointer; color: var(--accent); font-weight: 500; }
+.note { font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--rule); padding-top: 12px; max-width: 90ch; }
+@media (max-width: 1100px) { .split { grid-template-columns: 1fr; } .viewer { position: static; } .viewer .imgbox { max-height: 70vh; } }
+@media (max-width: 760px) {
+  .layout { grid-template-columns: 1fr; }
+  nav.pages { position: static; max-height: 300px; }
+  .kv { grid-template-columns: 1fr; gap: 2px; }
+  .kv dd { margin-bottom: 8px; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <h1>CDSCO OCR Viewer</h1>
+      <p id="sub"></p>
+    </div>
+    <div class="stats" id="stats"></div>
+  </header>
+  <div class="layout">
+    <nav class="pages" aria-label="Pages">
+      <div class="search"><input id="q" type="search" placeholder="Search text, file no., date…" aria-label="Search pages"></div>
+      <div class="list" id="list"></div>
+    </nav>
+    <main class="doc" id="doc"></main>
+  </div>
+</div>
+
+<script>
+const DATA = /*__DATA__*/null;
+const pages = DATA.pages;
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const fmtDate = iso => { if (!iso) return ""; const [y, m, d] = iso.split("-"); return `${+d} ${MONTHS[+m - 1]} ${y}`; };
+const shortFile = f => f.replace(/\.pdf$/, "").replace(/_/g, " ");
+const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+                set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+
+let current = null;
+let tab = store.get("ocrviewer.tab") || "data";
+
+function renderStats() {
+  const t = pages.reduce((a, p) => {
+    a.dates += p.fields.dates.length; a.agree += p.compare.agree; a.diff += p.compare.only_llm.length;
+    a.ng += p.check.numbers_gt; a.nf += p.check.numbers_found; a.dg += p.check.dates_gt; a.df += p.check.dates_found;
+    return a;
+  }, { dates: 0, agree: 0, diff: 0, ng: 0, nf: 0, dg: 0, df: 0 });
+  const pct = (a, b) => b ? (100 * a / b).toFixed(1) + "%" : "–";
+  $("#stats").innerHTML = [
+    [pages.length, "pages"], [t.dates, "dates extracted"],
+    [pct(t.nf, t.ng), "numbers vs answer key"], [pct(t.df, t.dg), "dates vs answer key"],
+    [t.diff, "numbers to check"],
+  ].map(([b, s]) => `<div class="stat"><b>${b}</b><span>${s}</span></div>`).join("");
+  $("#sub").textContent = `Text read by ${DATA.meta.model.replace("hf.co/unsloth/", "")} · checked against ${DATA.meta.tesseract}`;
+}
+
+function renderList() {
+  const q = $("#q").value.trim().toLowerCase();
+  const hits = pages.filter(p => !q || (p.id + " " + p.file + " " + p.fields.doc_type + " " + p.fields.file_no + " " +
+    p.fields.dates.map(d => d.iso + " " + d.text).join(" ") + " " + p.segments.map(s => s[0]).join("")).toLowerCase().includes(q));
+  $("#list").innerHTML = hits.map(p => {
+    const diff = p.compare.only_llm.length;
+    return `<button class="item" data-id="${p.id}" aria-current="${p.id === current}">
+      <span class="pid">${p.id}</span>
+      <span class="t">${esc(p.fields.doc_type)} · ${esc(shortFile(p.file))}</span>
+      <span class="s"><span>${p.fields.issue_date ? fmtDate(p.fields.issue_date) : "no date"}</span>
+      <span class="dot ${diff ? "warn" : ""}">${diff ? diff + " to check" : "engines agree"}</span></span>
+    </button>`;
+  }).join("") || `<p class="none" style="padding:12px">No page matches “${esc(q)}”.</p>`;
+}
+
+function chipList(items, cls = "") {
+  return items.length ? `<div class="chips">${items.map(x => `<span class="chip ${cls}">${esc(x)}</span>`).join("")}</div>` : `<span class="none">none found</span>`;
+}
+
+function dataTab(p) {
+  const f = p.fields;
+  return `
+    <dl class="kv">
+      <dt>Document type</dt><dd class="big">${esc(f.doc_type)}</dd>
+      <dt>Issue date</dt><dd>${f.issue_date ? `<span class="big">${fmtDate(f.issue_date)}</span> <span class="mono" style="color:var(--muted)">${f.issue_date}</span>` : '<span class="none">not found</span>'}</dd>
+      <dt>File no.</dt><dd class="mono">${f.file_no ? esc(f.file_no) : '<span class="none">not found</span>'}</dd>
+      <dt>Notification no.</dt><dd>${chipList(f.notification_no)}</dd>
+      <dt>Acts / Rules cited</dt><dd>${f.acts.length ? f.acts.map(esc).join("<br>") : '<span class="none">none found</span>'}</dd>
+      <dt>PIN codes</dt><dd>${chipList(f.pin_codes)}</dd>
+      <dt>Phone numbers</dt><dd>${chipList(f.phones)}</dd>
+      <dt>E-mail</dt><dd>${chipList(f.emails)}</dd>
+    </dl>
+    <div>
+      <h3>All dates on the page (${f.dates.length})</h3>
+      ${f.dates.length ? `<div class="tablewrap"><table class="dates"><thead><tr><th>As printed</th><th>Date</th><th>ISO</th></tr></thead><tbody>
+        ${f.dates.map(d => `<tr><td>${esc(d.text)}</td><td>${fmtDate(d.iso)}</td><td class="mono">${d.iso}</td></tr>`).join("")}
+      </tbody></table></div>` : '<span class="none">No dates found.</span>'}
+    </div>
+    <div class="actions">
+      <button class="btn" id="copyjson" type="button">Copy as JSON</button>
+      <span class="toast" id="toast" role="status"></span>
+    </div>`;
+}
+
+function textTab(p) {
+  const html = p.segments.map(([t, k]) => k ? `<mark class="${k}">${esc(t)}</mark>` : esc(t)).join("");
+  return `
+    <div class="legend"><span><mark class="date">19 May 2010</mark> date</span><span><mark>33004/99</mark> number</span>
+      <span><mark class="num-diff">271</mark> Tesseract read this number differently</span></div>
+    <pre class="ocrtext">${html}</pre>`;
+}
+
+function compareTab(p) {
+  const c = p.compare, k = p.check;
+  return `
+    <div class="cmpgrid">
+      <div class="cmp"><b>${c.agree}</b><span>numbers both engines read the same</span></div>
+      <div class="cmp ${c.only_llm.length ? "warn" : ""}"><b>${c.only_llm.length}</b><span>only in LLM text</span></div>
+      <div class="cmp ${c.only_tesseract.length ? "warn" : ""}"><b>${c.only_tesseract.length}</b><span>only in Tesseract text</span></div>
+      <div class="cmp"><b>${k.numbers_found}/${k.numbers_gt}</b><span>numbers match answer key</span></div>
+      <div class="cmp"><b>${k.dates_found}/${k.dates_gt}</b><span>dates match answer key</span></div>
+    </div>
+    <div><h3>Numbers only the LLM read</h3>${chipList(c.only_llm, "flag")}</div>
+    <div><h3>Numbers only Tesseract read</h3>${chipList(c.only_tesseract, "flag")}</div>
+    <p class="note">A number in one list but not the other is where a person should look at the image. Often one engine is
+      right and the other misread the digits; sometimes the two split the same number differently (e.g. “33004/99” vs “0-33004/99”).
+      The answer key (testset/real) was written by Claude and has not been checked by a person yet.</p>
+    <details><summary>Show Tesseract text</summary><pre class="ocrtext raw" style="margin-top:10px">${esc(p.tesseract_text)}</pre></details>`;
+}
+
+function render(id) {
+  const p = pages.find(x => x.id === id) || pages[0];
+  current = p.id;
+  if (location.hash.slice(1) !== p.id) history.replaceState(null, "", "#" + p.id);
+  const body = tab === "text" ? textTab(p) : tab === "compare" ? compareTab(p) : dataTab(p);
+  $("#doc").innerHTML = `
+    <section class="dochead">
+      <div class="row1"><h2>${esc(shortFile(p.file))}</h2>
+        <span class="pill">${esc(p.fields.doc_type)}</span>
+        <span class="pill scan">${p.folder === "scanned" ? "scanned" : "born-digital render"}</span></div>
+      <div class="meta"><span>${p.id} · page ${p.page}</span><span>${esc(p.challenge)}</span>
+        ${p.seconds ? `<span>OCR time ${p.seconds.toFixed(0)} s</span>` : ""}</div>
+    </section>
+    <div class="split">
+      <figure class="viewer" id="viewer" style="margin:0">
+        <div class="imgbox"><img src="${p.image}" alt="Scan of ${esc(p.file)}, page ${p.page}" id="pageimg"></div>
+        <figcaption class="hint">Click the page to zoom in or out.</figcaption>
+      </figure>
+      <section class="panel">
+        <div class="tabs" role="tablist">
+          ${[["data", "Extracted data"], ["text", "OCR text"], ["compare", "Check against Tesseract"]].map(([k, l]) =>
+            `<button role="tab" type="button" data-tab="${k}" aria-selected="${tab === k}">${l}</button>`).join("")}
+        </div>
+        <div class="tabbody">${body}</div>
+      </section>
+    </div>
+    <p class="note">Text read by the vision LLM (${esc(DATA.meta.model.replace("hf.co/unsloth/", ""))}) from a 300 dpi render.
+      Fields are pulled from that text by fixed rules, so check them against the image before using them.
+      Built ${DATA.meta.built}.</p>`;
+  renderList();
+}
+
+document.addEventListener("click", e => {
+  const item = e.target.closest(".item");
+  if (item) { render(item.dataset.id); window.scrollTo({ top: 0 }); return; }
+  const t = e.target.closest("[data-tab]");
+  if (t) { tab = t.dataset.tab; store.set("ocrviewer.tab", tab); render(current); return; }
+  if (e.target.id === "pageimg") { $("#viewer").classList.toggle("zoom"); return; }
+  if (e.target.id === "copyjson") {
+    const p = pages.find(x => x.id === current);
+    const json = JSON.stringify({ page_id: p.id, file: p.file, page: p.page, ...p.fields }, null, 2);
+    const done = msg => { $("#toast").textContent = msg; };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(json).then(() => done("Copied"), () => done("Copy is blocked here; select the text in the OCR text tab instead."));
+    } else done("Copy is not available in this browser.");
+  }
+});
+$("#q").addEventListener("input", renderList);
+window.addEventListener("hashchange", () => render(location.hash.slice(1)));
+
+renderStats();
+render(location.hash.slice(1) || "S01");
+</script>
