@@ -57,6 +57,10 @@ class AnswerCutOff(Exception):
     """The answer hit the token limit; retrying the same request would not help."""
 
 
+class ModelServerError(RuntimeError):
+    """The server answered with an error (e.g. the model crashed). Retryable: it may recover."""
+
+
 def stream_chat(prompt, img_png=None, fmt=None, url=None):
     """One streamed chat request to the configured server; thinking off, temperature 0.
 
@@ -86,6 +90,10 @@ def stream_chat(prompt, img_png=None, fmt=None, url=None):
                 if not line.startswith("data:"):
                     continue
                 chunk = json.loads(line[5:])
+                if chunk.get("error"):
+                    err = chunk["error"]
+                    raise ModelServerError(f"The model server reported an error: "
+                                           f"{err.get('message') if isinstance(err, dict) else err}. Reload the model and try again.")
                 if chunk.get("usage"):
                     meta["prompt_eval_count"] = chunk["usage"].get("prompt_tokens")
                     meta["eval_count"] = chunk["usage"].get("completion_tokens")

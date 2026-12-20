@@ -27,7 +27,7 @@ TESS_DIR = OCR / "tesseract" / "eng_hin_300_raw"
 TEMPLATE = ROOT / "app" / "viewer_template.html"
 OUT = ROOT / "app" / "ocr_viewer.html"
 
-DOC_TYPES = [("SUSPENSION ORDER", r"suspension\s+order"), ("Public notice", r"public\s+notice"),
+DOC_TYPES = [("Suspension order", r"suspension\s+order"), ("Public notice", r"public\s+notice"),
              ("Circular", r"\bcircular\b"), ("Notification", r"\bnotification\b|अधिसूचना"),
              ("Notice", r"\bnotice\b"), ("Order", r"\border\b"), ("Feedback form", r"feedback\s+form"),
              ("Seminar brochure", r"\bseminar\b"), ("Letter", r"^\s*to,?\s*$|yours\s+faithfully")]
