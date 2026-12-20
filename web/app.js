@@ -13,6 +13,40 @@
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const STATUS = { queued: ["Waiting", "run"], running: ["Reading", "run"], done: ["Done", "ok"], failed: ["Stopped", "bad"],
                    paused: ["Paused", "warn"], cancelled: ["Cancelled", "warn"] };
+  const ICONS = {
+    doc: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
+    upload: '<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',
+    check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+    plug: '<path d="M9 2v6M15 2v6M7 8h10v4a5 5 0 0 1-10 0zM12 17v5"/>',
+    play: '<path d="M7 4.5v15l12-7.5z"/>',
+    stack: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
+    read: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>',
+    translate: '<path d="M4 5h8M8 3v2M6 5c0 4 3 7 6 8M10 5c0 4-3 7-6 8"/><path d="M13 21l4-9 4 9M14.5 18h5"/>',
+    spark: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 17l.7 1.8 1.8.7-1.8.7L19 22l-.7-1.8-1.8-.7 1.8-.7z"/>',
+    db: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+    hash: '<path d="M5 9h14M5 15h14M10 3L8 21M16 3l-2 18"/>',
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+    pages: '<path d="M8 3h9a2 2 0 0 1 2 2v12"/><rect x="4" y="7" width="12" height="14" rx="2"/>',
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
+    list: '<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.5M4.5 12h.5M4.5 18h.5"/>',
+    users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18.5 20a6.5 6.5 0 0 0-2.5-5"/>',
+    box: '<path d="M21 8l-9-5-9 5 9 5z"/><path d="M3 8v8l9 5 9-5V8M12 13v8"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    task: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/>',
+    scale: '<path d="M12 3v18M7 21h10M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z"/>',
+    phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
+    text: '<path d="M4 6h16M4 10h16M4 14h10M4 18h7"/>',
+    shield: '<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+    alert: '<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/>',
+    x: '<path d="M6 6l12 12M18 6L6 18"/>',
+    download: '<path d="M12 4v12M7 11l5 5 5-5M5 20h14"/>',
+    refresh: '<path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/>',
+  };
+  const icon = (n, cls = "i") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ""}</svg>`;
+  document.querySelectorAll("[data-icon]").forEach(el => el.innerHTML = icon(el.dataset.icon) + el.innerHTML);
+
   const RENDER_DPI = 300, STRIP_WIDTH = 1600, MAX_STRIP_H = 1400, DISPLAY_WIDTH = 1150, RETRIES = 3;
 
   if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
@@ -64,7 +98,7 @@
   let server = store.get("ocr.server"); // {url, api, base, model, models, context}
   function setPill(ok, text, title = "") {
     const pill = $("#connpill");
-    pill.className = "pill " + (ok === true ? "ok" : ok === false ? "bad" : "");
+    pill.className = "status " + (ok === true ? "ok" : ok === false ? "bad" : "");
     pill.textContent = text; pill.title = title;
   }
   function showModels() {
@@ -85,12 +119,12 @@
       server = { url: info.base, api: info.api, base: info.base, model, models: info.models, context: info.context };
       store.set("ocr.server", server);
       showModels();
-      setPill(true, `AI model: ${model}`);
+      setPill(true, `AI model connected · ${model}`);
       m.className = "msg ok"; m.textContent = `Connected to ${model}.`;
       if (!quiet) toggleSettings(false);
       return true;
     } catch (e) {
-      setPill(false, "AI model: not reachable", e.message);
+      setPill(false, "AI model not reachable", e.message);
       m.className = "msg err"; m.textContent = e.message;
       toggleSettings(true);
       return false;
@@ -104,7 +138,7 @@
   $("#settingsbtn").onclick = () => toggleSettings();
   $("#connectbtn").onclick = () => connect($("#llmurl").value);
   $("#llmurl").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); connect($("#llmurl").value); } });
-  $("#modelsel").onchange = () => { server.model = $("#modelsel").value; store.set("ocr.server", server); setPill(true, `AI model: ${server.model}`); };
+  $("#modelsel").onchange = () => { server.model = $("#modelsel").value; store.set("ocr.server", server); setPill(true, `AI model connected · ${server.model}`); };
 
   // ---------- OCR engine ----------
   const work = { running: false, abort: null, cancelId: null };
@@ -249,7 +283,12 @@
 
   // ---------- upload ----------
   const drop = $("#drop"), fileInput = $("#pdf");
-  fileInput.onchange = () => { $("#pdfname").textContent = fileInput.files[0]?.name || "or click to choose a file"; };
+  fileInput.onchange = () => {
+    const f = fileInput.files[0];
+    drop.classList.toggle("has", !!f);
+    $("#dropTitle").textContent = f ? f.name : "Drop a PDF here";
+    $("#pdfname").textContent = f ? `${(f.size / 1048576).toFixed(1)} MB · click to choose another` : "or click to choose a file";
+  };
   ["dragenter", "dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
   ["dragleave", "drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
   drop.addEventListener("drop", e => { if (e.dataTransfer.files.length) { fileInput.files = e.dataTransfer.files; fileInput.onchange(); } });
@@ -285,11 +324,14 @@
     const jobs = (await allJobs().catch(() => [])).sort((a, b) => b.created.localeCompare(a.created));
     $("#history").innerHTML = jobs.length ? jobs.map(j => {
       const [label, cls] = STATUS[j.status] || [j.status, ""];
+      const pct = j.pages.length ? Math.round(100 * j.done.length / j.pages.length) : 0;
       return `<button class="hist" type="button" data-job="${j.id}" aria-current="${j.id === state.jobId}">
-        <span class="n">${esc(j.filename)}</span>
-        <span class="s"><span class="pill ${cls}">${label}</span><span>${j.done.length}/${j.pages.length} pages</span>
-        <span>${esc(new Date(j.created).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }))}</span></span></button>`;
-    }).join("") : '<p class="none">No documents yet.</p>';
+        <span class="di">${icon("doc")}</span>
+        <span class="n" title="${esc(j.filename)}">${esc(j.filename)}</span>
+        <span class="s"><span class="badge ${cls}">${label}</span><span>${j.done.length}/${j.pages.length} pages</span>
+          <span>${esc(new Date(j.created).toLocaleDateString([], { day: "numeric", month: "short" }))}</span></span>
+        <span class="mini ${cls}"><i style="width:${pct}%"></i></span></button>`;
+    }).join("") : '<p class="none">No documents yet. Your uploads appear here.</p>';
   }
 
   // ---------- document view ----------
@@ -316,9 +358,9 @@
   }
 
   const imgUrl = p => (state.urls[p.page] ||= URL.createObjectURL(p.image));
-  const chipList = items => items?.length ? `<div class="chips">${items.map(x => `<span class="chip">${esc(x)}</span>`).join("")}</div>` : '<span class="none">none found</span>';
-  const list = (items, empty = "Not stated") => items?.length ? `<ul>${items.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : `<span class="none">${empty}</span>`;
-  const pageRefs = pages => (pages || []).filter(n => n > 0).map(n => `<button type="button" class="pref" data-goto="${n}">p.${n}</button>`).join("");
+  const chipList = (items, cls = "") => items?.length ? `<div class="chips">${items.map(x => `<span class="chip ${cls}">${esc(x)}</span>`).join("")}</div>` : '<span class="none">None found</span>';
+  const plainList = (items, empty = "Not stated") => items?.length ? `<ul class="plain">${items.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : `<span class="none">${empty}</span>`;
+  const pageRefs = pages => (pages || []).filter(n => n > 0).map(n => `<button type="button" class="pref" data-goto="${n}" title="Open page ${n} in the full text">p.${n}</button>`).join("");
 
   function eta(job) {
     const secs = Object.values(job.seconds);
@@ -330,51 +372,73 @@
     const total = job.pages.length, done = job.done.length;
     if (job.status === "queued") return "Waiting to start";
     if (job.status === "running" && job.stage === "summary") return job.note || "Writing the summary";
-    if (job.status === "running") { const e = eta(job); return `${job.note || "Starting"} · ${done} of ${total} pages done${e ? ` · about ${fmtDur(e)} left for reading` : ""}`; }
+    if (job.status === "running") { const e = eta(job); return `${job.note || "Starting"} · ${done} of ${total} pages done${e ? ` · about ${fmtDur(e)} left` : ""}`; }
+    if (job.status === "done") return `Finished · ${done} of ${total} pages read`;
     const failed = Object.keys(job.failed).length;
     return `${done} of ${total} pages read${failed ? ` · ${failed} could not be read` : ""}`;
   }
 
-  function summaryCard(job) {
+  function steps(job, pages) {
+    const total = job.pages.length, done = job.done.length, failed = Object.keys(job.failed).length;
+    const readDone = done + failed >= total;
+    const stopped = ["failed", "cancelled", "paused"].includes(job.status);
+    const translating = /translat/i.test(job.note || "");
+    const hindi = pages.filter(p => p.translation).length;
+    const ai = job.summary;
+    const s = [
+      { ic: "read", t: "Read pages", cls: readDone ? "done" : stopped && job.stage !== "summary" ? "error" : job.status === "running" && !translating ? "active" : "",
+        d: readDone ? `${done} of ${total} pages${failed ? `, ${failed} failed` : ""}` : job.current ? `Page ${job.current} · ${done} of ${total} done` : `${done} of ${total} done` },
+      { ic: "translate", t: "Translate Hindi", cls: translating ? "active" : readDone || hindi ? "done" : "",
+        d: translating ? job.note : hindi ? `${hindi} page${hindi > 1 ? "s" : ""} translated` : readDone ? "No Hindi pages" : "As Hindi pages appear" },
+      { ic: "spark", t: "Summarise", cls: ai ? "done" : job.stage === "summary" ? (stopped ? "error" : "active") : "",
+        d: ai ? `All ${ai._pages_covered?.length ?? ""} pages` : job.stage === "summary" ? (job.note || "Writing…") : "After the last page" },
+    ];
+    return `<ol class="steps steps3">${s.map(x => `<li class="step ${x.cls}"><span class="dot">${icon(x.cls === "done" ? "check" : x.cls === "error" ? "x" : x.ic)}</span>
+      <b>${x.t}</b><span title="${esc(x.d)}">${esc(x.d)}</span></li>`).join("")}</ol>`;
+  }
+
+  function summaryCard(job, pages) {
     const ai = job.summary;
     if (!ai) {
       const total = job.pages.length;
-      return `<section class="card"><h2>Regulation summary</h2><div class="waiting">
-        ${["failed", "cancelled", "paused"].includes(job.status)
-          ? "<span>The summary has not been written yet. Press <b>Resume</b> to finish the document.</span>"
-          : `<span>The summary is written after all ${total} page${total > 1 ? "s are" : " is"} read, so it covers the whole document.</span>
-             <span>${job.stage === "summary" ? esc(job.note || "Writing the summary…") : `${job.done.length} of ${total} pages read so far.`}</span>`}
-        </div></section>`;
+      const stopped = ["failed", "cancelled", "paused"].includes(job.status);
+      return `<section class="card"><p class="eyebrow">${icon("spark")}Regulation summary</p><div class="waiting"><span class="wi">${icon(stopped ? "alert" : "clock")}</span>
+        <span>${stopped ? "The summary has not been written yet. Press <b>Resume</b> above to finish the document."
+          : job.stage === "summary" ? esc(job.note || "Writing the summary…")
+          : `The summary is written after all ${total} page${total > 1 ? "s are" : " is"} read, so it covers the whole document. ${job.done.length} of ${total} read so far.`}</span></div></section>`;
     }
     const unv = new Set(ai._unverified || []);
     const flag = v => unv.has(v) ? `<span class="unv" title="Not found in the OCR text: check the page">${esc(v)}</span>` : esc(v);
-    const fact = (label, value) => value ? `<div class="fact"><span>${label}</span><b>${value}</b></div>` : "";
+    const fact = (ic, label, value) => value ? `<div class="fact"><span class="fi">${icon(ic)}</span><span>${label}</span><b>${value}</b></div>` : "";
     const missing = ai._pages_missing?.length ? ` Pages ${ai._pages_missing.join(", ")} could not be read and are not included.` : "";
-    return `<section class="card">
-      <div class="sumhead"><h2>Regulation summary</h2>
-        <p class="sumtitle">${esc(ai.title || job.filename)}</p>
-        <div class="chips">${ai.document_type ? `<span class="pill run">${esc(ai.document_type)}</span>` : ""}
-          ${ai.issuing_authority ? `<span class="pill">${esc(ai.issuing_authority)}</span>` : ""}</div></div>
-      <div class="facts">${fact("Reference", (ai.reference_numbers || []).map(flag).join("<br>"))}
-        ${fact("Issued", flag(ai.date_issued))}${fact("In force from", flag(ai.effective_date))}
-        ${fact("Pages", String(ai._pages_covered?.length ?? ""))}</div>
-      <div class="sec"><h3>What it is about</h3><p class="about">${esc(ai.about) || '<span class="none">Not stated</span>'}</p></div>
-      <div class="sec"><h3>What it covers</h3>${ai.covers?.length
-        ? `<ul>${ai.covers.map(c => `<li>${esc(c.point)}${pageRefs(c.pages)}</li>`).join("")}</ul>` : '<span class="none">Not stated</span>'}</div>
-      <div class="cols2"><div class="sec"><h3>Who it applies to</h3>${list(ai.applies_to)}</div>
-        <div class="sec"><h3>Products and devices</h3>${list(ai.products_or_devices)}</div></div>
-      <div class="sec"><h3>Key dates and deadlines</h3>${ai.key_dates?.length ? `<div class="tablewrap"><table class="dates">
-        <thead><tr><th>Date</th><th>What happens</th><th>Page</th></tr></thead><tbody>
-        ${ai.key_dates.map(d => `<tr><td class="mono">${flag(d.date)}</td><td>${esc(d.what)}</td><td>${pageRefs([d.page])}</td></tr>`).join("")}
-        </tbody></table></div>` : '<span class="none">No dates stated</span>'}</div>
-      <div class="cols2"><div class="sec"><h3>What must be done</h3>${list(ai.actions_required)}</div>
-        <div class="sec"><h3>Legal basis</h3>${list(ai.legal_basis)}</div></div>
-      <div class="sec"><h3>Contacts</h3>${list(ai.contacts)}</div>
-      <div class="aifoot"><span>Written by ${esc(job.model)} from the text of all ${ai._pages_covered?.length ?? ""} pages
-          (${esc(ai._method || "")}; Hindi pages from their English translation).${missing}
-          Check important details against the complete text before relying on them.</span>
-        ${unv.size ? `<span><span class="unv">Highlighted</span> values were not found in the OCR text, so the model may have got them wrong: ${[...unv].map(esc).join(", ")}.</span>`
-          : "<span>Every date and reference number in this summary was found in the OCR text.</span>"}</div>
+    const sec = (ic, title, body, full = false) => `<div class="sec ${full ? "full" : ""}"><h3>${icon(ic)}${title}</h3>${body}</div>`;
+    return `<section class="card hero">
+      <p class="eyebrow">${icon("spark")}Regulation summary</p>
+      <h2 class="title">${esc(ai.title || job.filename)}</h2>
+      <div class="chips">${ai.document_type ? `<span class="badge run">${esc(ai.document_type)}</span>` : ""}
+        ${ai.issuing_authority ? `<span class="badge">${esc(ai.issuing_authority)}</span>` : ""}</div>
+      <div class="facts">
+        ${fact("calendar", "Issued", flag(ai.date_issued))}
+        ${fact("flag", "In force from", flag(ai.effective_date))}
+        ${fact("pages", "Pages", `${ai._pages_covered?.length ?? pages.length}`)}
+        ${fact("hash", "References", String((ai.reference_numbers || []).length))}
+      </div>
+      ${ai.reference_numbers?.length ? `<div class="refrow"><span>References</span>${ai.reference_numbers.map(r => `<span class="chip mono">${flag(r)}</span>`).join("")}</div>` : ""}
+      ${sec("info", "What it is about", `<p class="lead">${esc(ai.about) || '<span class="none">Not stated</span>'}</p>`, true)}
+      <div class="secgrid">
+        ${sec("list", "What it covers", ai.covers?.length ? `<ol class="covers">${ai.covers.map(c => `<li><span>${esc(c.point)}${pageRefs(c.pages)}</span></li>`).join("")}</ol>` : '<span class="none">Not stated</span>', true)}
+        ${sec("users", "Who it applies to", ai.applies_to?.length ? chipList(ai.applies_to) : '<span class="none">Not stated</span>')}
+        ${sec("box", "Products and devices", ai.products_or_devices?.length ? chipList(ai.products_or_devices) : '<span class="none">None named</span>')}
+        ${sec("clock", "Key dates", ai.key_dates?.length ? `<div class="timeline">${ai.key_dates.map(d => `<div class="tl"><span class="when">${flag(d.date)}</span><span class="line"></span>
+            <span class="what">${esc(d.what)}${pageRefs([d.page])}</span></div>`).join("")}</div>` : '<span class="none">No dates stated</span>')}
+        ${sec("task", "What must be done", ai.actions_required?.length ? `<ul class="checks">${ai.actions_required.map(a => `<li>${icon("check")}<span>${esc(a)}</span></li>`).join("")}</ul>` : '<span class="none">No actions stated</span>')}
+        ${sec("scale", "Legal basis", plainList(ai.legal_basis))}
+        ${sec("phone", "Contacts", plainList(ai.contacts, "None given"))}
+      </div>
+      ${unv.size ? `<div class="banner warn">${icon("alert")}<span><b>Check these values:</b> ${[...unv].map(esc).join(", ")}. They were not found in the OCR text, so the model may have got them wrong.</span></div>`
+        : `<div class="banner good">${icon("shield")}<span>Every date and reference number in this summary was found in the OCR text.</span></div>`}
+      <p class="note">Written by ${esc(job.model)} from all ${ai._pages_covered?.length ?? ""} pages (${esc(ai._method || "")}; Hindi pages from their English translation).${missing}
+        Check important details against the full text before relying on them.</p>
     </section>`;
   }
 
@@ -382,7 +446,7 @@
     const anyTr = pages.some(p => p.translation);
     const lang = anyTr ? state.lang : "orig";
     return `<section class="card" id="fulltext">
-      <div class="textbar"><h2>Complete OCR text · ${pages.length} page${pages.length > 1 ? "s" : ""}</h2>
+      <div class="textbar"><p class="eyebrow">${icon("text")}Complete OCR text · ${pages.length} page${pages.length > 1 ? "s" : ""}</p>
         ${anyTr ? `<div class="seg" role="group" aria-label="Text language">
           <button type="button" data-lang="en" aria-pressed="${lang === "en"}">English</button>
           <button type="button" data-lang="orig" aria-pressed="${lang === "orig"}">Original</button></div>` : ""}</div>
@@ -417,30 +481,33 @@
     const pct = job.stage === "summary" || job.status === "done" ? 100 : total ? 100 * (done + failed) / total : 0;
     const s = pages.length ? fieldSummary(pages) : null;
     $("#doc").innerHTML = `
-      <section class="card jobhead">
-        <div class="r"><h2>${esc(job.filename)}</h2><span class="pill ${cls}">${label}</span></div>
-        <div class="bar" aria-hidden="true"><i style="width:${pct}%"></i></div>
-        <div class="r"><span class="progress-text" role="status">${esc(progressText(job))}</span>
+      <section class="card dochead">
+        <div class="top"><div style="display:grid;gap:6px;min-width:0">
+            <p class="eyebrow">${icon("doc")}Document</p><h2>${esc(job.filename)}</h2></div>
+          <span class="badge ${cls}">${label}</span></div>
+        ${steps(job, pages)}
+        ${running ? `<div class="bar" aria-hidden="true"><i style="width:${pct}%"></i></div>` : ""}
+        <div class="metaline"><span class="progress-text" role="status">${esc(progressText(job))}</span>
           <div class="actions">
-            ${running ? '<button class="btn" type="button" id="cancelbtn">Cancel</button>' : ""}
-            ${["failed", "cancelled", "paused"].includes(job.status) ? '<button class="btn primary" type="button" id="resumebtn">Resume</button>' : ""}
-            ${pages.length ? '<button class="btn" type="button" id="dljson">Download JSON</button><button class="btn" type="button" id="dltxt">Download text</button>' : ""}
-            ${running ? "" : `<button class="btn" type="button" id="delbtn">${state.confirmDelete ? "Confirm delete" : "Delete"}</button>`}
+            ${running ? `<button class="btn" type="button" id="cancelbtn">${icon("x")}Cancel</button>` : ""}
+            ${["failed", "cancelled", "paused"].includes(job.status) ? `<button class="btn primary" type="button" id="resumebtn">${icon("refresh")}Resume</button>` : ""}
+            ${pages.length ? `<button class="btn" type="button" id="dljson">${icon("download")}JSON</button><button class="btn" type="button" id="dltxt">${icon("download")}Text</button>` : ""}
+            ${running ? "" : `<button class="btn" type="button" id="delbtn">${icon("x")}${state.confirmDelete ? "Confirm delete" : "Delete"}</button>`}
           </div></div>
-        ${job.error ? `<div class="banner">${esc(job.error)}</div>` : ""}
-        <div class="note">${esc(job.model)} · ${job.pageCount}-page PDF${total < job.pageCount ? ` · ${total} pages selected` : ""}${running ? " · keep this tab open" : ""}</div>
+        ${job.error ? `<div class="banner">${icon("alert")}<span>${esc(job.error)}</span></div>` : ""}
+        <p class="note">${esc(job.model)} · ${job.pageCount}-page PDF${total < job.pageCount ? ` · ${total} pages selected` : ""}${running ? " · keep this tab open" : ""}</p>
       </section>
-      ${summaryCard(job)}
+      ${summaryCard(job, pages)}
       ${pages.length ? `
-      <div class="actions"><button class="btn ${state.showText ? "" : "primary"}" type="button" id="texttoggle" aria-expanded="${state.showText}">
-        ${state.showText ? "Hide complete OCR text" : `Show complete OCR text (${pages.length} page${pages.length > 1 ? "s" : ""})`}</button></div>
+      <button class="btn ${state.showText ? "" : "primary"} big toggle-text" type="button" id="texttoggle" aria-expanded="${state.showText}">
+        ${icon("text")}${state.showText ? "Hide the complete OCR text" : `Show the complete OCR text (${pages.length} page${pages.length > 1 ? "s" : ""})`}</button>
       ${state.showText ? textSection(pages) : ""}
-      <section class="card"><details><summary>Dates and references found automatically in the text (${s.dates.length} dates)</summary>
-        <div style="display:grid;gap:12px;margin-top:12px">
+      <section class="card"><details class="refs"><summary>${icon("hash")}Dates and references found automatically (${s.dates.length} dates)</summary>
+        <div style="display:grid;gap:14px;margin-top:14px">
         <dl class="kv"><dt>File no.</dt><dd class="mono">${s.file_no ? esc(s.file_no) : '<span class="none">not found</span>'}</dd>
-          <dt>Notification no.</dt><dd>${chipList(s.notification_no)}</dd>
-          <dt>Acts / Rules</dt><dd>${s.acts.length ? s.acts.map(esc).join("<br>") : '<span class="none">none found</span>'}</dd>
-          <dt>PIN codes</dt><dd>${chipList(s.pin_codes)}</dd><dt>Phones / e-mail</dt><dd>${chipList([...s.phones, ...s.emails])}</dd></dl>
+          <dt>Notification no.</dt><dd>${chipList(s.notification_no, "mono")}</dd>
+          <dt>Acts / Rules</dt><dd>${s.acts.length ? chipList(s.acts) : '<span class="none">none found</span>'}</dd>
+          <dt>PIN codes</dt><dd>${chipList(s.pin_codes, "mono")}</dd><dt>Phones / e-mail</dt><dd>${chipList([...s.phones, ...s.emails], "mono")}</dd></dl>
         ${s.dates.length ? `<div class="tablewrap"><table class="dates"><thead><tr><th>Page</th><th>As printed</th><th>Date</th></tr></thead><tbody>
           ${s.dates.map(d => `<tr><td class="mono">${d.page}</td><td>${esc(d.text)}</td><td>${fmtDate(d.iso)}</td></tr>`).join("")}</tbody></table></div>` : ""}
         <p class="note">Found by fixed rules in the original text, independent of the summary.</p></div></details></section>` : ""}`;
