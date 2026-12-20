@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CDSCO PDF OCR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Devanagari:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap">
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f3f5f8; --surface: #ffffff; --sunk: #e9edf3; --ink: #18202e; --muted: #5b6577; --rule: #d6dce6;
+  --accent: #2c46a0; --accent-ink: #ffffff; --accent-soft: #e3e8f8; --date: #1f6b5c; --date-soft: #dcf0ea;
+  --num-soft: #e7ebf3; --flag: #9a5b00; --flag-soft: #fdecc8; --good: #23704a; --good-soft: #def1e5;
+  --bad: #a8322d; --bad-soft: #f9e0de;
+  --sans: "IBM Plex Sans", "IBM Plex Sans Devanagari", "Nirmala UI", "Segoe UI", system-ui, sans-serif;
+  --serif: "IBM Plex Serif", Georgia, "Times New Roman", serif;
+  --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #11151d; --surface: #181e29; --sunk: #202836; --ink: #e5e9f1; --muted: #9aa4b6; --rule: #2c3547;
+    --accent: #9db1f5; --accent-ink: #11151d; --accent-soft: #26305a; --date: #7fd1bd; --date-soft: #173a33;
+    --num-soft: #263044; --flag: #f2b54c; --flag-soft: #3e2c0c; --good: #7fd19f; --good-soft: #17352a;
+    --bad: #f08a84; --bad-soft: #3d1c1a;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 14px; line-height: 1.5; }
+.wrap { max-width: 1480px; margin: 0 auto; padding-inline: 16px; padding-block: 12px 40px; display: grid; gap: 16px; }
+header.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; padding-block: 6px 12px; border-bottom: 1px solid var(--rule); }
+header.top h1 { font-family: var(--serif); font-weight: 600; font-size: 22px; margin: 0; }
+header.top p { margin: 0; color: var(--muted); font-size: 13px; }
+.conn { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; padding: 3px 10px; border-radius: 999px; background: var(--sunk); color: var(--muted); }
+.pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.pill.ok { background: var(--good-soft); color: var(--good); }
+.pill.bad { background: var(--bad-soft); color: var(--bad); }
+.pill.run { background: var(--accent-soft); color: var(--accent); }
+.pill.warn { background: var(--flag-soft); color: var(--flag); }
+.layout { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 16px; align-items: start; }
+.side { display: grid; gap: 16px; }
+.card { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 14px 16px; display: grid; gap: 12px; min-width: 0; }
+.card h2 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); margin: 0; font-weight: 600; }
+.drop { border: 1.5px dashed var(--rule); border-radius: 8px; padding: 18px 12px; text-align: center; cursor: pointer; display: grid; gap: 4px; background: var(--bg); }
+.drop:hover, .drop.over { border-color: var(--accent); background: var(--accent-soft); }
+.drop:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.drop b { font-weight: 600; }
+.drop span { color: var(--muted); font-size: 12.5px; word-break: break-all; }
+.drop input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+label.field { display: grid; gap: 4px; font-size: 12.5px; color: var(--muted); }
+input[type=text], input[type=url] { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--rule); border-radius: 6px; padding: 7px 10px; width: 100%; }
+input:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 6px; }
+legend { font-size: 12.5px; color: var(--muted); margin-bottom: 4px; }
+.opt { display: flex; gap: 8px; align-items: flex-start; font-size: 13.5px; cursor: pointer; }
+.opt input { margin-top: 3px; accent-color: var(--accent); }
+.opt small { display: block; color: var(--muted); font-size: 12px; }
+.btn { font: inherit; font-weight: 500; font-size: 13.5px; padding: 8px 14px; border-radius: 6px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.msg { font-size: 12.5px; margin: 0; }
+.msg.err { color: var(--bad); }
+.msg.ok { color: var(--good); }
+.history { display: grid; }
+.hist { display: grid; gap: 2px; text-align: left; font: inherit; color: inherit; background: none; border: 0; border-top: 1px solid var(--rule); padding: 9px 2px; cursor: pointer; }
+.hist:hover { background: var(--sunk); }
+.hist[aria-current="true"] { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); padding-left: 8px; }
+.hist .n { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hist .s { display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
+main.doc { display: grid; gap: 14px; min-width: 0; }
+.jobhead { display: grid; gap: 10px; }
+.jobhead .r { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; }
+.jobhead h2 { font-family: var(--serif); font-weight: 600; font-size: 20px; margin: 0; text-transform: none; letter-spacing: 0; color: var(--ink); word-break: break-word; }
+.bar { height: 8px; border-radius: 999px; background: var(--sunk); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--accent); transition: width .4s ease; }
+.progress-text { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.banner { border-radius: 6px; padding: 10px 12px; background: var(--bad-soft); color: var(--bad); font-size: 13.5px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.kv { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 10px 16px; margin: 0; }
+.kv dt { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); padding-top: 3px; }
+.kv dd { margin: 0; word-break: break-word; }
+.big { font-size: 17px; font-weight: 600; }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font-family: var(--mono); font-size: 12.5px; padding: 2px 8px; border-radius: 4px; background: var(--num-soft); }
+.chip.flag { background: var(--flag-soft); color: var(--flag); }
+.none { color: var(--muted); font-style: italic; }
+.tablewrap { overflow-x: auto; max-height: 320px; overflow-y: auto; }
+table.dates { border-collapse: collapse; width: 100%; font-size: 13px; }
+table.dates th { position: sticky; top: 0; background: var(--surface); text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 500; padding: 4px 8px 6px 0; border-bottom: 1px solid var(--rule); }
+table.dates td { padding: 6px 8px 6px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.pagestrip { display: flex; flex-wrap: wrap; gap: 6px; }
+.pg { font: inherit; font-family: var(--mono); font-size: 12.5px; min-width: 38px; padding: 4px 8px; border-radius: 5px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); cursor: pointer; }
+.pg.wait { color: var(--muted); border-style: dashed; cursor: default; }
+.pg.now { border-color: var(--accent); color: var(--accent); }
+.pg.fail { border-color: var(--bad); color: var(--bad); }
+.pg.check { background: var(--flag-soft); border-color: var(--flag); color: var(--flag); }
+.pg[aria-current="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 14px; align-items: start; }
+.viewer { margin: 0; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 10px; position: sticky; top: 12px; display: grid; gap: 8px; }
+.viewer .imgbox { max-height: calc(100vh - 90px); overflow: auto; border-radius: 4px; background: var(--sunk); }
+.viewer img { display: block; width: 100%; cursor: zoom-in; }
+.viewer.zoom img { width: 200%; max-width: none; cursor: zoom-out; }
+.viewer figcaption { font-size: 12px; color: var(--muted); }
+.panel { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; min-width: 0; }
+.tabs { display: flex; border-bottom: 1px solid var(--rule); overflow-x: auto; }
+.tabs button { font: inherit; font-weight: 500; color: var(--muted); background: none; border: 0; border-bottom: 2px solid transparent; padding: 11px 16px; cursor: pointer; white-space: nowrap; }
+.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+.tabbody { padding: 16px; display: grid; gap: 16px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--muted); }
+.ocrtext { font-family: var(--sans); font-size: 14px; line-height: 1.75; white-space: pre-wrap; word-break: break-word; margin: 0; max-height: 70vh; overflow: auto; padding: 12px; background: var(--bg); border-radius: 6px; border: 1px solid var(--rule); }
+.ocrtext.raw { font-family: var(--mono); font-size: 12.5px; line-height: 1.6; }
+mark { background: var(--num-soft); color: inherit; border-radius: 3px; padding: 0 2px; font-family: var(--mono); font-size: 0.92em; }
+mark.date { background: var(--date-soft); color: var(--date); }
+mark.num-diff { background: var(--flag-soft); color: var(--flag); outline: 1px solid var(--flag); }
+.cmpgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.cmp { border: 1px solid var(--rule); border-radius: 6px; padding: 10px 12px; display: grid; gap: 2px; }
+.cmp b { font-family: var(--mono); font-size: 20px; font-weight: 500; }
+.cmp span { font-size: 12px; color: var(--muted); }
+.cmp.warn b { color: var(--flag); }
+h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); margin: 0 0 8px; font-weight: 600; }
+details summary { cursor: pointer; color: var(--accent); font-weight: 500; }
+.empty { padding: 32px 20px; text-align: center; color: var(--muted); display: grid; gap: 8px; justify-items: center; }
+.empty b { color: var(--ink); font-size: 16px; }
+.steps { text-align: left; margin: 6px 0 0; padding-left: 20px; max-width: 46ch; }
+.settings[hidden] { display: none; }
+.note { font-size: 12.5px; color: var(--muted); }
+@media (max-width: 1150px) { .split { grid-template-columns: 1fr; } .viewer { position: static; } }
+@media (max-width: 820px) { .layout { grid-template-columns: 1fr; } .kv { grid-template-columns: 1fr; gap: 2px; } .kv dd { margin-bottom: 8px; } }
+@media (prefers-reduced-motion: reduce) { .bar i { transition: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>CDSCO PDF OCR</h1>
+      <p>Upload a PDF, read it with the Kaggle vision model, and review the extracted data.</p>
+    </div>
+    <div class="conn">
+      <span class="pill" id="connpill">Kaggle model: checking…</span>
+      <button class="btn" id="settingsbtn" type="button" aria-expanded="false">Settings</button>
+    </div>
+  </header>
+
+  <section class="card settings" id="settings" hidden>
+    <h2>Kaggle model address</h2>
+    <label class="field" for="llmurl">Paste the address from the tunnel cell in your Kaggle notebook. It changes every time the notebook restarts.
+      <input type="url" id="llmurl" placeholder="https://name.trycloudflare.com"></label>
+    <div class="actions"><button class="btn primary" id="saveurl" type="button">Save and test</button>
+      <button class="btn" id="testurl" type="button">Test connection</button></div>
+    <p class="msg" id="urlmsg" role="status"></p>
+  </section>
+
+  <div class="layout">
+    <div class="side">
+      <form class="card" id="upload">
+        <h2>New document</h2>
+        <label class="drop" id="drop" for="pdf">
+          <input type="file" id="pdf" name="pdf" accept="application/pdf,.pdf">
+          <b>Drop a PDF here</b>
+          <span id="pdfname">or click to choose a file</span>
+        </label>
+        <label class="field" for="pages">Pages (leave empty for all)
+          <input type="text" id="pages" name="pages" placeholder="e.g. 1-3, 7" autocomplete="off"></label>
+        <fieldset>
+          <legend>Read the text with</legend>
+          <label class="opt"><input type="radio" name="engine" id="eng-llm" value="llm" checked>
+            <span>Kaggle vision model<small>Most accurate. About 1 minute per page; needs the Kaggle notebook running.</small></span></label>
+          <label class="opt"><input type="radio" name="engine" id="eng-tess" value="tesseract">
+            <span>Tesseract only<small>Offline and fast (about 5 s per page), less accurate.</small></span></label>
+        </fieldset>
+        <label class="opt"><input type="checkbox" id="tesscheck" name="tesseract_check" checked>
+          <span>Double-check numbers with Tesseract<small>Marks numbers the two engines read differently.</small></span></label>
+        <button class="btn primary" type="submit" id="startbtn">Start OCR</button>
+        <p class="msg" id="uploadmsg" role="status"></p>
+      </form>
+
+      <section class="card">
+        <h2>Documents</h2>
+        <div class="history" id="history"><p class="none">No documents yet.</p></div>
+      </section>
+    </div>
+
+    <main class="doc" id="doc">
+      <section class="card empty">
+        <b>No document selected</b>
+        <ol class="steps">
+          <li>Check that the Kaggle model shows <em>connected</em> (top right). If not, paste the new address in Settings.</li>
+          <li>Drop a PDF on the left and press <em>Start OCR</em>.</li>
+          <li>Pages appear here as they finish, with the extracted dates, numbers and references.</li>
+        </ol>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const fmtDate = iso => { if (!iso) return ""; const [y, m, d] = iso.split("-"); return `${+d} ${MONTHS[+m - 1]} ${y}`; };
+const fmtDur = s => s == null ? "" : s < 90 ? `${Math.round(s)} s` : s < 5400 ? `${Math.round(s / 60)} min` : `${(s / 3600).toFixed(1)} h`;
+const STATUS = { queued: ["Waiting", "run"], running: ["Reading", "run"], done: ["Done", "ok"], failed: ["Stopped", "bad"], cancelled: ["Cancelled", "warn"] };
+
+async function api(path, opts = {}) {
+  const r = await fetch(path, opts);
+  const body = r.headers.get("content-type")?.includes("json") ? await r.json() : null;
+  if (!r.ok) throw new Error(body?.error || `Request failed (${r.status})`);
+  return body;
+}
+
+const state = { jobId: null, detail: null, page: null, tab: "data", timer: null };
+
+// ---------- connection ----------
+async function checkConn() {
+  const pill = $("#connpill");
+  try {
+    const s = await api("/api/settings");
+    $("#llmurl").value ||= s.llm_url;
+    const t = await api("/api/settings/test");
+    pill.className = "pill " + (t.ok ? "ok" : "bad");
+    pill.textContent = t.ok ? "Kaggle model: connected" : "Kaggle model: not reachable";
+    pill.title = t.message;
+    if (!t.ok) { $("#urlmsg").className = "msg err"; $("#urlmsg").textContent = t.message; }
+  } catch (e) { pill.className = "pill bad"; pill.textContent = "App server not reachable"; }
+}
+$("#settingsbtn").onclick = () => { const s = $("#settings"); s.hidden = !s.hidden; $("#settingsbtn").setAttribute("aria-expanded", String(!s.hidden)); };
+$("#saveurl").onclick = async () => {
+  const m = $("#urlmsg"); m.className = "msg"; m.textContent = "Saving and testing…";
+  try {
+    const r = await api("/api/settings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ llm_url: $("#llmurl").value }) });
+    m.className = "msg " + (r.ok ? "ok" : "err"); m.textContent = r.message; checkConn();
+  } catch (e) { m.className = "msg err"; m.textContent = e.message; }
+};
+$("#testurl").onclick = async () => {
+  const m = $("#urlmsg"); m.className = "msg"; m.textContent = "Testing…";
+  const t = await api("/api/settings/test").catch(e => ({ ok: false, message: e.message }));
+  m.className = "msg " + (t.ok ? "ok" : "err"); m.textContent = t.message; checkConn();
+};
+
+// ---------- upload ----------
+const drop = $("#drop"), fileInput = $("#pdf");
+fileInput.onchange = () => { $("#pdfname").textContent = fileInput.files[0]?.name || "or click to choose a file"; };
+["dragenter", "dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave", "drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", e => { if (e.dataTransfer.files.length) { fileInput.files = e.dataTransfer.files; fileInput.onchange(); } });
+document.querySelectorAll('input[name=engine]').forEach(r => r.onchange = () => {
+  const tess = $("#eng-tess").checked; $("#tesscheck").disabled = tess; if (tess) $("#tesscheck").checked = false;
+});
+$("#upload").onsubmit = async e => {
+  e.preventDefault();
+  const m = $("#uploadmsg"), f = fileInput.files[0];
+  if (!f) { m.className = "msg err"; m.textContent = "Choose a PDF file first."; return; }
+  const fd = new FormData();
+  fd.append("pdf", f); fd.append("pages", $("#pages").value);
+  fd.append("engine", $("#eng-tess").checked ? "tesseract" : "llm");
+  fd.append("tesseract_check", $("#tesscheck").checked ? "1" : "0");
+  $("#startbtn").disabled = true; m.className = "msg"; m.textContent = "Uploading…";
+  try {
+    const job = await api("/api/jobs", { method: "POST", body: fd });
+    m.className = "msg ok"; m.textContent = `Started: ${job.pages.length} page${job.pages.length > 1 ? "s" : ""} queued.`;
+    fileInput.value = ""; fileInput.onchange(); $("#pages").value = "";
+    await loadHistory(); openJob(job.id);
+  } catch (err) { m.className = "msg err"; m.textContent = err.message; }
+  finally { $("#startbtn").disabled = false; }
+};
+
+// ---------- history ----------
+async function loadHistory() {
+  const jobs = await api("/api/jobs").catch(() => []);
+  $("#history").innerHTML = jobs.length ? jobs.map(j => {
+    const [label, cls] = STATUS[j.status] || [j.status, ""];
+    return `<button class="hist" type="button" data-job="${j.id}" aria-current="${j.id === state.jobId}">
+      <span class="n">${esc(j.filename)}</span>
+      <span class="s"><span class="pill ${cls}">${label}</span><span>${j.pages_done}/${j.pages_total} pages</span>
+      <span>${esc(j.created.replace("T", " ").slice(0, 16))}</span></span></button>`;
+  }).join("") : '<p class="none">No documents yet.</p>';
+}
+
+// ---------- job view ----------
+async function openJob(id) {
+  state.jobId = id; state.page = null; state.sig = null;
+  try { localStorage.setItem("ocrapp.job", id); } catch (e) {}
+  await refreshJob();
+  loadHistory();
+}
+
+async function refreshJob() {
+  clearTimeout(state.timer);
+  if (!state.jobId) return;
+  try { state.detail = await api(`/api/jobs/${state.jobId}`); }
+  catch (e) { $("#doc").innerHTML = `<section class="card"><p class="msg err">${esc(e.message)}</p></section>`; return; }
+  const pages = state.detail.pages;
+  if (state.page == null && pages.length) state.page = pages[0].page;
+  // Redraw only when progress changed, so polling does not reset scrolling or zoom while reading.
+  const j = state.detail.job;
+  const sig = JSON.stringify([j.id, j.status, j.done.length, Object.keys(j.failed), j.current, j.error, state.detail.eta_s]);
+  if (sig !== state.sig) { state.sig = sig; renderJob(); }
+  const st = state.detail.job.status;
+  if (st === "queued" || st === "running") { state.timer = setTimeout(() => { refreshJob(); loadHistory(); }, 4000); }
+}
+
+function chipList(items, cls = "") {
+  return items?.length ? `<div class="chips">${items.map(x => `<span class="chip ${cls}">${esc(x)}</span>`).join("")}</div>` : '<span class="none">none found</span>';
+}
+
+function renderJob() {
+  const { job, pages, summary, eta_s } = state.detail;
+  const total = job.pages.length, done = job.done.length, failed = Object.keys(job.failed).length;
+  const [label, cls] = STATUS[job.status] || [job.status, ""];
+  const running = job.status === "running" || job.status === "queued";
+  const progress = running
+    ? `${job.current ? `Reading page ${job.current} · ` : "Waiting to start · "}${done} of ${total} done${eta_s ? ` · about ${fmtDur(eta_s)} left` : ""}`
+    : `${done} of ${total} pages read${failed ? ` · ${failed} failed` : ""}`;
+  const byPage = Object.fromEntries(pages.map(p => [p.page, p]));
+  const strip = job.pages.map(n => {
+    const r = byPage[n];
+    const c = r ? (r.compare?.only_llm.length ? "check" : "") : job.failed[n] ? "fail" : job.current === n ? "now" : "wait";
+    return `<button type="button" class="pg ${c}" data-page="${n}" ${r ? "" : "disabled"} aria-current="${n === state.page}"
+      title="${r ? `Page ${n}` : job.failed[n] ? "Failed: " + esc(job.failed[n]) : "Not read yet"}">${n}</button>`;
+  }).join("");
+  const s = summary;
+  $("#doc").innerHTML = `
+    <section class="card jobhead">
+      <div class="r"><h2>${esc(job.filename)}</h2><span class="pill ${cls}">${label}</span></div>
+      <div class="bar" aria-hidden="true"><i style="width:${total ? (100 * (done + failed) / total) : 0}%"></i></div>
+      <div class="r"><span class="progress-text" role="status">${progress}</span>
+        <div class="actions">
+          ${running ? '<button class="btn" type="button" id="cancelbtn">Cancel</button>' : ""}
+          ${job.status === "failed" || job.status === "cancelled" ? '<button class="btn primary" type="button" id="resumebtn">Resume</button>' : ""}
+          ${pages.length ? `<a class="btn" href="/api/jobs/${job.id}/export.json">Download JSON</a><a class="btn" href="/api/jobs/${job.id}/export.txt">Download text</a>` : ""}
+        </div></div>
+      ${job.error ? `<div class="banner">${esc(job.error)}</div>` : ""}
+      <div class="note">${esc(job.model)} · ${job.page_count}-page PDF · ${total} page${total > 1 ? "s" : ""} selected${job.tesseract_check ? " · numbers double-checked with Tesseract" : ""}</div>
+    </section>
+    ${pages.length ? `
+    <section class="card">
+      <h2>Document summary</h2>
+      <dl class="kv">
+        <dt>Document type</dt><dd class="big">${esc(s.doc_type)}</dd>
+        <dt>Issue date</dt><dd>${s.issue_date ? `<span class="big">${fmtDate(s.issue_date)}</span> <span class="mono note">${s.issue_date}</span>` : '<span class="none">not found</span>'}</dd>
+        <dt>File no.</dt><dd class="mono">${s.file_no ? esc(s.file_no) : '<span class="none">not found</span>'}</dd>
+        <dt>Notification no.</dt><dd>${chipList(s.notification_no)}</dd>
+        <dt>Acts / Rules cited</dt><dd>${s.acts.length ? s.acts.map(esc).join("<br>") : '<span class="none">none found</span>'}</dd>
+        <dt>PIN codes</dt><dd>${chipList(s.pin_codes)}</dd>
+        <dt>Phone numbers</dt><dd>${chipList(s.phones)}</dd>
+        <dt>E-mail</dt><dd>${chipList(s.emails)}</dd>
+        ${job.tesseract_check ? `<dt>Numbers to check</dt><dd>${s.numbers_to_check ? `<span class="pill warn">${s.numbers_to_check} read differently by Tesseract</span>` : '<span class="pill ok">engines agree</span>'}</dd>` : ""}
+      </dl>
+      <div><h3>All dates (${s.dates.length})</h3>${s.dates.length ? `<div class="tablewrap"><table class="dates"><thead><tr><th>Page</th><th>As printed</th><th>Date</th><th>ISO</th></tr></thead><tbody>
+        ${s.dates.map(d => `<tr><td class="mono">${d.page}</td><td>${esc(d.text)}</td><td>${fmtDate(d.iso)}</td><td class="mono">${d.iso}</td></tr>`).join("")}</tbody></table></div>` : '<span class="none">No dates found yet.</span>'}</div>
+    </section>` : ""}
+    <section class="card"><h2>Pages</h2><div class="pagestrip">${strip}</div>
+      ${pages.length ? "" : `<p class="note">The first page appears here as soon as it is read${job.engine === "llm" ? " (about a minute)" : ""}.</p>`}</section>
+    ${state.page != null && byPage[state.page] ? pageView(job, byPage[state.page]) : ""}`;
+  $("#cancelbtn")?.addEventListener("click", async () => { await api(`/api/jobs/${job.id}/cancel`, { method: "POST" }); refreshJob(); loadHistory(); });
+  $("#resumebtn")?.addEventListener("click", async () => { await api(`/api/jobs/${job.id}/resume`, { method: "POST" }); refreshJob(); loadHistory(); });
+}
+
+function pageView(job, p) {
+  const f = p.fields;
+  let body;
+  if (state.tab === "text") {
+    body = `<div class="legend"><span><mark class="date">19 May 2010</mark> date</span><span><mark>33004/99</mark> number</span>
+      ${p.compare ? '<span><mark class="num-diff">271</mark> Tesseract read this number differently</span>' : ""}</div>
+      <pre class="ocrtext">${p.segments.map(([t, k]) => k ? `<mark class="${k}">${esc(t)}</mark>` : esc(t)).join("")}</pre>`;
+  } else if (state.tab === "compare" && p.compare) {
+    const c = p.compare;
+    body = `<div class="cmpgrid">
+        <div class="cmp"><b>${c.agree}</b><span>numbers both engines read the same</span></div>
+        <div class="cmp ${c.only_llm.length ? "warn" : ""}"><b>${c.only_llm.length}</b><span>only in the model's text</span></div>
+        <div class="cmp ${c.only_tesseract.length ? "warn" : ""}"><b>${c.only_tesseract.length}</b><span>only in Tesseract's text</span></div></div>
+      <div><h3>Numbers only the model read</h3>${chipList(c.only_llm, "flag")}</div>
+      <div><h3>Numbers only Tesseract read</h3>${chipList(c.only_tesseract, "flag")}</div>
+      <p class="note">Where the two differ, look at the image: usually one engine misread digits, sometimes they only split a number differently.</p>
+      <details><summary>Show Tesseract text</summary><pre class="ocrtext raw" style="margin-top:10px">${esc(p.tesseract_text)}</pre></details>`;
+  } else {
+    body = `<dl class="kv">
+        <dt>Issue date</dt><dd>${f.issue_date ? `${fmtDate(f.issue_date)} <span class="mono note">${f.issue_date}</span>` : '<span class="none">not on this page</span>'}</dd>
+        <dt>File no.</dt><dd class="mono">${f.file_no ? esc(f.file_no) : '<span class="none">not on this page</span>'}</dd>
+        <dt>Notification no.</dt><dd>${chipList(f.notification_no)}</dd>
+        <dt>Acts / Rules</dt><dd>${f.acts.length ? f.acts.map(esc).join("<br>") : '<span class="none">none found</span>'}</dd>
+        <dt>PIN codes</dt><dd>${chipList(f.pin_codes)}</dd>
+        <dt>Phones / e-mail</dt><dd>${chipList([...f.phones, ...f.emails])}</dd></dl>
+      <div><h3>Dates on this page (${f.dates.length})</h3>${f.dates.length ? `<div class="tablewrap"><table class="dates"><thead><tr><th>As printed</th><th>Date</th><th>ISO</th></tr></thead><tbody>
+        ${f.dates.map(d => `<tr><td>${esc(d.text)}</td><td>${fmtDate(d.iso)}</td><td class="mono">${d.iso}</td></tr>`).join("")}</tbody></table></div>` : '<span class="none">none</span>'}</div>`;
+  }
+  const tabs = [["data", "Extracted data"], ["text", "OCR text"]].concat(p.compare ? [["compare", "Check against Tesseract"]] : []);
+  return `<div class="split">
+    <figure class="viewer" id="viewer"><div class="imgbox"><img id="pageimg" src="/api/jobs/${job.id}/pages/${p.page}.jpg" alt="Page ${p.page} of ${esc(job.filename)}"></div>
+      <figcaption>Page ${p.page} · read in ${fmtDur(p.seconds)} · click the image to zoom</figcaption></figure>
+    <section class="panel"><div class="tabs" role="tablist">${tabs.map(([k, l]) =>
+      `<button type="button" role="tab" data-tab="${k}" aria-selected="${state.tab === k}">${l}</button>`).join("")}</div>
+      <div class="tabbody">${body}</div></section></div>`;
+}
+
+document.addEventListener("click", e => {
+  const h = e.target.closest("[data-job]"); if (h) { openJob(h.dataset.job); return; }
+  const pg = e.target.closest("[data-page]"); if (pg && !pg.disabled) { state.page = +pg.dataset.page; renderJob(); return; }
+  const t = e.target.closest("[data-tab]"); if (t) { state.tab = t.dataset.tab; renderJob(); return; }
+  if (e.target.id === "pageimg") $("#viewer").classList.toggle("zoom");
+});
+
+checkConn();
+loadHistory().then(() => {
+  let last = null; try { last = localStorage.getItem("ocrapp.job"); } catch (e) {}
+  const first = document.querySelector("[data-job]");
+  if (last && document.querySelector(`[data-job="${last}"]`)) openJob(last); else if (first) openJob(first.dataset.job);
+});
+</script>
+</body>
+</html>

@@ -9,6 +9,13 @@ data_dir       = "D:/medtech_ocr/data"
 work_dir       = "D:/medtech_ocr/work"        # rendered pages, OCR outputs (regenerable)
 docs_dir       = "D:/medtech_ocr/docs"
 model_cache    = "D:/medtech_ocr/.cache/models"  # PaddleOCR / EasyOCR weights (C: is nearly full)
+jobs_dir       = "D:/medtech_ocr/jobs"         # uploads and OCR results of the web app (app/server.py)
+
+[app]
+host           = "127.0.0.1"   # localhost only; share through ngrok with --basic-auth if needed
+port           = 8765
+render_dpi     = 300
+max_upload_mb  = 200
 
 [tesseract]
 exe          = "D:/tesseract/Library/bin/tesseract.exe"

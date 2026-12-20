@@ -1,0 +1,314 @@
+"""OCR jobs for the web app: PDF upload -> page images -> OCR -> extracted fields.
+
+Each job lives in jobs/{id}/:
+  input.pdf            the uploaded file
+  job.json             settings, status and progress
+  pages/pNNNN.png      300 dpi grayscale render (OCR input)
+  pages/pNNNN.jpg      downscaled image for display
+  pages/pNNNN.json     result: OCR text, marked segments, fields, Tesseract check
+One worker thread processes jobs in order (the Kaggle model handles one request at a time).
+Unfinished jobs are picked up again when the server restarts; finished pages are kept.
+"""
+import json
+import os
+import queue
+import re
+import subprocess
+import sys
+import threading
+import time
+import traceback
+import urllib.request
+import uuid
+from collections import Counter
+from datetime import datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import cv2  # noqa: E402
+import fitz  # noqa: E402
+
+from build_viewer import fields, segments  # noqa: E402
+from common import CONFIG_PATH, load_config  # noqa: E402
+from numtok import extract_numbers  # noqa: E402
+import run_llm  # noqa: E402
+
+CFG = load_config()
+JOBS = Path(CFG["paths"]["jobs_dir"])
+JOBS.mkdir(parents=True, exist_ok=True)
+JOB_ID = re.compile(r"^[0-9a-f]{12}$")
+_lock = threading.Lock()
+_queue = queue.Queue()
+_cancel = set()
+
+
+# ---------- settings ----------
+
+def llm_url():
+    return run_llm.L["url"]
+
+
+def set_llm_url(url):
+    """Save a new tunnel address to the config file and use it from now on."""
+    url = url.strip().rstrip("/")
+    if not re.match(r"^https?://[\w.-]+(:\d+)?$", url):
+        raise ValueError("Enter an address like https://name.trycloudflare.com")
+    text = CONFIG_PATH.read_text(encoding="utf-8")
+    text = re.sub(r'(?m)^(url\s*=\s*)".*"', lambda m: f'{m.group(1)}"{url}"', text, count=1)
+    CONFIG_PATH.write_text(text, encoding="utf-8")
+    run_llm.L["url"] = url
+    return url
+
+
+def test_llm(url=None):
+    """Check that Ollama answers at the address and serves the configured model."""
+    url = (url or llm_url()).rstrip("/")
+    try:
+        with urllib.request.urlopen(url + "/api/tags", timeout=15) as r:
+            models = [m["name"] for m in json.load(r).get("models", [])]
+    except Exception as e:  # noqa: BLE001 - shown to the user as is
+        return {"ok": False, "message": f"No answer from {url} ({e}). Restart the tunnel in Kaggle and paste the new address."}
+    if run_llm.L["model"] not in models:
+        return {"ok": False, "message": f"Ollama answers, but the model {run_llm.L['model']} is not loaded there."}
+    return {"ok": True, "message": "Connected. The Kaggle model is ready."}
+
+
+# ---------- job files ----------
+
+def job_dir(job_id):
+    if not JOB_ID.match(job_id):
+        raise KeyError(job_id)
+    d = JOBS / job_id
+    if not (d / "job.json").exists():
+        raise KeyError(job_id)
+    return d
+
+
+def read_job(job_id):
+    return json.loads((job_dir(job_id) / "job.json").read_text(encoding="utf-8"))
+
+
+def write_job(job):
+    d = JOBS / job["id"]
+    tmp = d / "job.json.tmp"
+    tmp.write_text(json.dumps(job, ensure_ascii=False, indent=1), encoding="utf-8")
+    os.replace(tmp, d / "job.json")
+
+
+def update_job(job_id, **changes):
+    with _lock:
+        job = read_job(job_id)
+        job.update(changes)
+        write_job(job)
+        return job
+
+
+def parse_pages(spec, page_count):
+    """'1-3, 7' -> [1, 2, 3, 7]; empty -> all pages."""
+    spec = (spec or "").strip()
+    if not spec:
+        return list(range(1, page_count + 1))
+    pages = set()
+    for part in spec.split(","):
+        part = part.strip()
+        m = re.fullmatch(r"(\d+)\s*-\s*(\d+)|(\d+)", part)
+        if not m:
+            raise ValueError(f"Cannot read page range “{part}”. Use e.g. 1-3, 7")
+        a, b = (int(m.group(1)), int(m.group(2))) if m.group(1) else (int(m.group(3)), int(m.group(3)))
+        if a < 1 or b > page_count or a > b:
+            raise ValueError(f"Pages must be between 1 and {page_count}.")
+        pages.update(range(a, b + 1))
+    return sorted(pages)
+
+
+def create_job(filename, pdf_bytes, engine, pages_spec, tesseract_check):
+    if engine not in ("llm", "tesseract"):
+        raise ValueError("Unknown engine.")
+    try:
+        with fitz.open(stream=pdf_bytes, filetype="pdf") as doc:
+            page_count = len(doc)
+    except Exception:  # noqa: BLE001
+        raise ValueError("This file could not be opened as a PDF.")
+    if page_count == 0:
+        raise ValueError("The PDF has no pages.")
+    pages = parse_pages(pages_spec, page_count)
+    job_id = uuid.uuid4().hex[:12]
+    d = JOBS / job_id
+    (d / "pages").mkdir(parents=True)
+    (d / "input.pdf").write_bytes(pdf_bytes)
+    job = {"id": job_id, "filename": Path(filename).name or "upload.pdf", "created": datetime.now().isoformat(timespec="seconds"),
+           "engine": engine, "tesseract_check": bool(tesseract_check) and engine == "llm",
+           "page_count": page_count, "pages": pages, "status": "queued", "done": [], "failed": {},
+           "current": None, "seconds": {}, "error": "", "model": run_llm.L["model"] if engine == "llm" else "Tesseract eng+hin"}
+    write_job(job)
+    _queue.put(job_id)
+    return job
+
+
+def list_jobs():
+    jobs = []
+    for d in sorted(JOBS.iterdir(), reverse=True):
+        try:
+            j = json.loads((d / "job.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        jobs.append({k: j[k] for k in ("id", "filename", "created", "engine", "status", "page_count")} |
+                    {"pages_total": len(j["pages"]), "pages_done": len(j["done"])})
+    return sorted(jobs, key=lambda j: j["created"], reverse=True)
+
+
+def page_result(job_id, page_no):
+    p = job_dir(job_id) / "pages" / f"p{page_no:04d}.json"
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
+
+
+def job_detail(job_id):
+    job = read_job(job_id)
+    results = [r for r in (page_result(job_id, n) for n in job["pages"]) if r]
+    done_secs = list(job["seconds"].values())
+    remaining = len(job["pages"]) - len(job["done"]) - len(job["failed"])
+    eta = round(sum(done_secs) / len(done_secs) * remaining) if done_secs and job["status"] in ("queued", "running") else None
+    return {"job": job, "eta_s": eta, "pages": results, "summary": summarise(results)}
+
+
+def summarise(results):
+    """Document-level view: first good value for single fields, union for lists, all dates with pages."""
+    def first(key):
+        return next((r["fields"][key] for r in results if r["fields"][key] and r["fields"][key] != "Document"), "")
+
+    def union(key):
+        return list(dict.fromkeys(v for r in results for v in r["fields"][key]))
+    return {"doc_type": first("doc_type") or "Document", "issue_date": first("issue_date"), "file_no": first("file_no"),
+            "notification_no": union("notification_no"), "acts": union("acts"), "pin_codes": union("pin_codes"),
+            "phones": union("phones"), "emails": union("emails"),
+            "dates": [d | {"page": r["page"]} for r in results for d in r["fields"]["dates"]],
+            "numbers_to_check": sum(len(r["compare"]["only_llm"]) for r in results if r.get("compare"))}
+
+
+def export_text(job_id):
+    detail = job_detail(job_id)
+    parts = [f"# {detail['job']['filename']} – OCR by {detail['job']['model']}\n"]
+    for r in detail["pages"]:
+        parts.append(f"\n===== Page {r['page']} =====\n{r['text']}")
+    return "".join(parts)
+
+
+# ---------- processing ----------
+
+def render(pdf, page_no, out_png, out_jpg, dpi):
+    pix = pdf[page_no - 1].get_pixmap(dpi=dpi, colorspace=fitz.csGRAY)
+    pix.save(out_png)
+    gray = cv2.imread(str(out_png), cv2.IMREAD_GRAYSCALE)
+    scale = min(1.0, 1150 / gray.shape[1])
+    small = cv2.resize(gray, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)
+    cv2.imwrite(str(out_jpg), small, [cv2.IMWRITE_JPEG_QUALITY, 75])
+    return gray
+
+
+def tesseract(png):
+    t = CFG["tesseract"]
+    base = png.with_suffix(".tess")
+    subprocess.run([t["exe"], str(png), str(base), "--tessdata-dir", t["tessdata_dir"], "-l", t["default_lang"],
+                    "--oem", str(t["oem"]), "--psm", str(t["psm"])], check=True, timeout=t["timeout_s"],
+                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=dict(os.environ, OMP_THREAD_LIMIT="2"))
+    txt = Path(f"{base}.txt")
+    text = txt.read_text(encoding="utf-8")
+    txt.unlink()
+    return text
+
+
+def process_page(job, pdf, page_no):
+    d = JOBS / job["id"] / "pages"
+    png, jpg = d / f"p{page_no:04d}.png", d / f"p{page_no:04d}.jpg"
+    gray = render(pdf, page_no, png, jpg, CFG["app"]["render_dpi"])
+    start = time.perf_counter()
+    if job["engine"] == "llm":
+        text = run_llm.ocr_page(gray, label=f"{job['id']} p{page_no}", log=lambda m: print(m, flush=True))
+    else:
+        text = tesseract(png)
+    seconds = round(time.perf_counter() - start, 1)
+    result = {"page": page_no, "engine": job["engine"], "seconds": seconds, "text": text, "compare": None,
+              "tesseract_text": None}
+    only_llm = Counter()
+    if job["tesseract_check"]:
+        tess_text = tesseract(png)
+        a, b = Counter(extract_numbers(text)), Counter(extract_numbers(tess_text))
+        only_llm = a - b
+        result["tesseract_text"] = tess_text
+        result["compare"] = {"agree": sum((a & b).values()), "only_llm": sorted(only_llm.elements()),
+                             "only_tesseract": sorted((b - a).elements())}
+    segs, dates = segments(text, only_llm)
+    result["segments"] = segs
+    result["fields"] = fields(text, dates)
+    (d / f"p{page_no:04d}.json").write_text(json.dumps(result, ensure_ascii=False), encoding="utf-8")
+    png.unlink()  # keep the display JPEG only; the PDF can be re-rendered
+    return seconds
+
+
+def run_job(job_id):
+    job = update_job(job_id, status="running", error="")
+    with fitz.open(JOBS / job_id / "input.pdf") as pdf:
+        for page_no in job["pages"]:
+            if job_id in _cancel:
+                update_job(job_id, status="cancelled", current=None)
+                _cancel.discard(job_id)
+                return
+            if page_no in job["done"]:
+                continue
+            update_job(job_id, current=page_no)
+            try:
+                secs = process_page(job, pdf, page_no)
+            except run_llm.RETRYABLE as e:
+                update_job(job_id, status="failed", current=None,
+                           error=f"The Kaggle model stopped answering on page {page_no} ({e}). "
+                                 f"Restart the tunnel in Kaggle, paste the new address in Settings and press Resume.")
+                return
+            except Exception as e:  # noqa: BLE001 - one bad page should not stop the document
+                traceback.print_exc()
+                with _lock:
+                    job = read_job(job_id)
+                    job["failed"][str(page_no)] = str(e)
+                    write_job(job)
+                continue
+            with _lock:
+                job = read_job(job_id)
+                job["done"].append(page_no)
+                job["seconds"][str(page_no)] = secs
+                write_job(job)
+    update_job(job_id, status="done", current=None)
+
+
+def resume(job_id):
+    job = read_job(job_id)
+    if job["status"] in ("failed", "cancelled"):
+        update_job(job_id, status="queued", error="", failed={})
+        _queue.put(job_id)
+
+
+def cancel(job_id):
+    job = read_job(job_id)
+    if job["status"] == "queued":
+        update_job(job_id, status="cancelled")
+    elif job["status"] == "running":
+        _cancel.add(job_id)
+
+
+def _worker():
+    while True:
+        job_id = _queue.get()
+        try:
+            if read_job(job_id)["status"] == "queued":
+                run_job(job_id)
+        except Exception as e:  # noqa: BLE001
+            traceback.print_exc()
+            update_job(job_id, status="failed", current=None, error=str(e))
+
+
+def start_worker():
+    for j in sorted(list_jobs(), key=lambda j: j["created"]):
+        if j["status"] in ("queued", "running"):
+            update_job(j["id"], status="queued")
+            _queue.put(j["id"])
+    threading.Thread(target=_worker, daemon=True, name="ocr-worker").start()

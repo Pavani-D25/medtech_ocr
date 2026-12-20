@@ -50,12 +50,12 @@ def split_strips(gray):
     return [gray[a:b] for a, b in cuts]
 
 
-def ask(img_png):
+def ask(img_png, url=None):
     body = {"model": L["model"], "stream": True, "think": False, "keep_alive": "60m",
             "options": {"temperature": L["temperature"], "num_ctx": L["num_ctx"]},
             "messages": [{"role": "user", "content": L["prompt"],
                           "images": [base64.b64encode(img_png).decode()]}]}
-    req = urllib.request.Request(L["url"].rstrip("/") + "/api/chat", data=json.dumps(body).encode(),
+    req = urllib.request.Request((url or L["url"]).rstrip("/") + "/api/chat", data=json.dumps(body).encode(),
                                  headers={"Content-Type": "application/json"})
     parts, last = [], {}
     with urllib.request.urlopen(req, timeout=L["timeout_s"]) as resp:
@@ -68,6 +68,34 @@ def ask(img_png):
     if not last:
         raise RuntimeError("stream ended without done=true")
     return "".join(parts), last
+
+
+RETRYABLE = (urllib.error.URLError, TimeoutError, RuntimeError, ConnectionError)
+
+
+def ocr_page(gray, url=None, label="", on_strip=None, log=print):
+    """OCR one grayscale page image: split into strips, send each with retries, join the texts."""
+    texts = []
+    for i, strip in enumerate(split_strips(gray)):
+        scale = L["strip_width"] / strip.shape[1]
+        strip = cv2.resize(strip, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)
+        png_bytes = cv2.imencode(".png", strip)[1].tobytes()
+        for attempt in range(1, L["retries"] + 1):
+            t = time.perf_counter()
+            try:
+                text, meta = ask(png_bytes, url)
+                break
+            except RETRYABLE as e:
+                log(f"  {label} strip {i} attempt {attempt} failed: {e}")
+                if attempt == L["retries"]:
+                    raise
+                time.sleep(20 * attempt)
+        texts.append(text.strip())
+        if on_strip:
+            on_strip(strip=i, strip_px=f"{strip.shape[1]}x{strip.shape[0]}",
+                     seconds=round(time.perf_counter() - t, 1), prompt_tokens=meta.get("prompt_eval_count"),
+                     output_tokens=meta.get("eval_count"), done_reason=meta.get("done_reason"))
+    return "\n".join(texts) + "\n"
 
 
 def log_request(**row):
@@ -87,30 +115,13 @@ def main(set_name, only, variant):
     print(f"{len(todo)} images to do", flush=True)
     times = []
     for image_id, png, _ in todo:
-        gray = cv2.imread(str(png), cv2.IMREAD_GRAYSCALE)
-        texts, start = [], time.perf_counter()
-        for i, strip in enumerate(split_strips(gray)):
-            scale = L["strip_width"] / strip.shape[1]
-            strip = cv2.resize(strip, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)
-            png_bytes = cv2.imencode(".png", strip)[1].tobytes()
-            for attempt in range(1, L["retries"] + 1):
-                t = time.perf_counter()
-                try:
-                    text, meta = ask(png_bytes)
-                    break
-                except (urllib.error.URLError, TimeoutError, RuntimeError, ConnectionError) as e:
-                    print(f"  {image_id} strip {i} attempt {attempt} failed: {e}", flush=True)
-                    if attempt == L["retries"]:
-                        raise
-                    time.sleep(20 * attempt)
-            texts.append(text.strip())
-            log_request(set=set_name, image_id=image_id, strip=i, strip_px=f"{strip.shape[1]}x{strip.shape[0]}",
-                        seconds=round(time.perf_counter() - t, 1), prompt_tokens=meta.get("prompt_eval_count"),
-                        output_tokens=meta.get("eval_count"), done_reason=meta.get("done_reason"))
+        start = time.perf_counter()
+        text = ocr_page(cv2.imread(str(png), cv2.IMREAD_GRAYSCALE), label=image_id,
+                        on_strip=lambda **r: log_request(set=set_name, image_id=image_id, **r))
         secs = time.perf_counter() - start
-        save(set_name, "llm", variant, image_id, "\n".join(texts) + "\n", secs)
+        save(set_name, "llm", variant, image_id, text, secs)
         times.append(secs)
-        print(f"llm {variant} {image_id} {len(texts)} strips {secs:.1f}s", flush=True)
+        print(f"llm {variant} {image_id} {secs:.1f}s", flush=True)
     if times:
         log_resources(engine="llm", variant=variant, set=set_name,
                       device=f"Kaggle GPU via tunnel ({L['model']})", pages=len(times), load_s="",
