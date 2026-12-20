@@ -34,6 +34,7 @@ from build_viewer import fields, segments  # noqa: E402
 from common import CONFIG_PATH, load_config  # noqa: E402
 from numtok import extract_numbers  # noqa: E402
 import run_llm  # noqa: E402
+import llm_tasks  # noqa: E402
 
 CFG = load_config()
 JOBS = Path(CFG["paths"]["jobs_dir"])
@@ -141,7 +142,8 @@ def create_job(filename, pdf_bytes, engine, pages_spec, tesseract_check):
     job = {"id": job_id, "filename": Path(filename).name or "upload.pdf", "created": datetime.now().isoformat(timespec="seconds"),
            "engine": engine, "tesseract_check": bool(tesseract_check) and engine == "llm",
            "page_count": page_count, "pages": pages, "status": "queued", "done": [], "failed": {},
-           "current": None, "seconds": {}, "error": "", "model": run_llm.L["model"] if engine == "llm" else "Tesseract eng+hin"}
+           "current": None, "seconds": {}, "error": "", "stage": "reading", "stage_note": "",
+           "model": run_llm.L["model"] if engine == "llm" else "Tesseract eng+hin"}
     write_job(job)
     _queue.put(job_id)
     return job
@@ -164,13 +166,18 @@ def page_result(job_id, page_no):
     return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
 
 
+def ai_summary(job_id):
+    p = job_dir(job_id) / "summary.json"
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
+
+
 def job_detail(job_id):
     job = read_job(job_id)
     results = [r for r in (page_result(job_id, n) for n in job["pages"]) if r]
     done_secs = list(job["seconds"].values())
     remaining = len(job["pages"]) - len(job["done"]) - len(job["failed"])
     eta = round(sum(done_secs) / len(done_secs) * remaining) if done_secs and job["status"] in ("queued", "running") else None
-    return {"job": job, "eta_s": eta, "pages": results, "summary": summarise(results)}
+    return {"job": job, "eta_s": eta, "pages": results, "summary": summarise(results), "ai_summary": ai_summary(job_id)}
 
 
 def summarise(results):
@@ -192,6 +199,8 @@ def export_text(job_id):
     parts = [f"# {detail['job']['filename']} – OCR by {detail['job']['model']}\n"]
     for r in detail["pages"]:
         parts.append(f"\n===== Page {r['page']} =====\n{r['text']}")
+        if r.get("translation"):
+            parts.append(f"\n----- Page {r['page']}: English translation -----\n{r['translation']}\n")
     return "".join(parts)
 
 
@@ -228,9 +237,15 @@ def process_page(job, pdf, page_no):
         text = run_llm.ocr_page(gray, label=f"{job['id']} p{page_no}", log=lambda m: print(m, flush=True))
     else:
         text = tesseract(png)
+    translation = None
+    if job["engine"] == "llm" and llm_tasks.needs_translation(text):
+        update_job(job["id"], stage_note=f"Translating page {page_no} from Hindi")
+        translation = llm_tasks.translate(text, label=f"{job['id']} p{page_no}")
+        update_job(job["id"], stage_note="")
     seconds = round(time.perf_counter() - start, 1)
     result = {"page": page_no, "engine": job["engine"], "seconds": seconds, "text": text, "compare": None,
-              "tesseract_text": None}
+              "tesseract_text": None, "translation": translation,
+              "hindi_share": round(llm_tasks.hindi_share(text), 2)}
     only_llm = Counter()
     if job["tesseract_check"]:
         tess_text = tesseract(png)
@@ -277,7 +292,31 @@ def run_job(job_id):
                 job["done"].append(page_no)
                 job["seconds"][str(page_no)] = secs
                 write_job(job)
-    update_job(job_id, status="done", current=None)
+    update_job(job_id, current=None)
+    if job["engine"] == "llm" and not (JOBS / job_id / "summary.json").exists():
+        try:
+            make_summary(job_id)
+        except run_llm.RETRYABLE as e:
+            update_job(job_id, status="failed", stage_note="",
+                       error=f"All pages are read, but the Kaggle model stopped answering while writing the summary ({e}). "
+                             f"Restart the tunnel in Kaggle, paste the new address in Settings and press Resume.")
+            return
+    update_job(job_id, status="done", stage="done", stage_note="")
+
+
+def make_summary(job_id):
+    """Summarise the whole document (English text: translations for Hindi pages) and check its numbers."""
+    job = update_job(job_id, stage="summary", stage_note="Writing the summary")
+    results = [r for r in (page_result(job_id, n) for n in job["pages"]) if r]
+    pages = [(r["page"], r.get("translation") or r["text"]) for r in results]
+    start = time.perf_counter()
+    summary = llm_tasks.summarise(pages, progress=lambda msg: update_job(job_id, stage_note=msg))
+    full_text = "\n".join(r["text"] + "\n" + (r.get("translation") or "") for r in results)
+    summary["_unverified"] = llm_tasks.verify(summary, full_text)
+    summary["_pages_covered"] = [r["page"] for r in results]
+    summary["_pages_missing"] = sorted(set(job["pages"]) - set(summary["_pages_covered"]))
+    summary["_seconds"] = round(time.perf_counter() - start, 1)
+    (JOBS / job_id / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
 def resume(job_id):

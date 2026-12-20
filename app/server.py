@@ -110,9 +110,9 @@ def export_json(job_id):
     job_or_404(job_id)
     d = core.job_detail(job_id)
     data = {"file": d["job"]["filename"], "ocr_engine": d["job"]["model"], "created": d["job"]["created"],
-            "summary": d["summary"],
-            "pages": [{"page": r["page"], "fields": r["fields"], "text": r["text"], "tesseract_check": r["compare"]}
-                      for r in d["pages"]]}
+            "regulation_summary": d["ai_summary"], "extracted_references": d["summary"],
+            "pages": [{"page": r["page"], "text": r["text"], "english_translation": r.get("translation"),
+                       "fields": r["fields"], "tesseract_check": r["compare"]} for r in d["pages"]]}
     buf = io.BytesIO(core.json.dumps(data, ensure_ascii=False, indent=2).encode("utf-8"))
     return send_file(buf, mimetype="application/json", as_attachment=True,
                      download_name=Path(d["job"]["filename"]).stem + "_ocr.json")
