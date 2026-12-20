@@ -103,8 +103,24 @@ def documents():
 _model = None
 
 
+def embedding_model_name():
+    return E["lmstudio_model"] if E.get("provider") == "lmstudio" else E["model"]
+
+
 def embed(texts):
+    """Vectors for texts: provider "local" (fastembed on this PC's CPU) or "lmstudio" (the embedding model
+    loaded in LM Studio, OpenAI /v1/embeddings at [llm] url, as regulatory_intelligence does)."""
     global _model
+    if E.get("provider") == "lmstudio":
+        import urllib.request
+        url = CFG["llm"]["url"].rstrip("/") + "/v1/embeddings"
+        out = []
+        for i in range(0, len(texts), 32):
+            req = urllib.request.Request(url, data=json.dumps({"model": E["lmstudio_model"], "input": texts[i:i + 32]}).encode(),
+                                         headers={"Content-Type": "application/json", "ngrok-skip-browser-warning": "1"})
+            with urllib.request.urlopen(req, timeout=120) as r:
+                out += [d["embedding"] for d in sorted(json.load(r)["data"], key=lambda d: d["index"])]
+        return out
     if _model is None:
         from fastembed import TextEmbedding
         Path(E["cache_dir"]).mkdir(parents=True, exist_ok=True)
@@ -182,7 +198,7 @@ def load(dry_run):
             cur.executemany(f"""INSERT INTO {chunks} (document_id, page, kind, lang, chunk_index, content, embedding,
                                 embedding_model) VALUES (%s, %s, %s, %s, %s, %s, %s::vector, %s)""",
                             [(doc["id"], r["page"], r["kind"], r["lang"], r["chunk_index"], r["content"],
-                              vec_literal(v), E["model"]) for r, v in zip(rows, vectors)])
+                              vec_literal(v), embedding_model_name()) for r, v in zip(rows, vectors)])
         conn.commit()
     if conn:
         with conn.cursor() as cur:

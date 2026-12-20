@@ -17,3 +17,7 @@ jobs/
 
 # Secrets (database connection string)
 .env
+
+# Local PostgreSQL data and log (created with D:\pgsql initdb; not source)
+data/pg/
+data/pglog/
