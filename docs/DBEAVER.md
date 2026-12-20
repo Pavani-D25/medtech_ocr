@@ -19,7 +19,7 @@ Database → New Database Connection → **PostgreSQL** → Next:
 | Port | `5434` |
 | Database | `medtech_ocr` |
 | Username | `medtech` |
-| Password | the password in `D:\medtech_ocr\.env` (the part of `DATABASE_URL` between `medtech:` and `@localhost`) |
+| Password | `medtech_ocr` (the database only accepts connections from this PC) |
 
 Press **Test Connection** (DBeaver may offer to download the PostgreSQL driver: accept), then **Finish**.
 The tables are under medtech_ocr → Schemas → public → Tables / Views.
