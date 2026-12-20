@@ -12,7 +12,7 @@ Loading a document again replaces its rows, so the script can be re-run at any t
 
 Connection: DATABASE_URL in the environment or in D:\\medtech_ocr\\.env (never in git).
 
-Usage: python vectorize.py load [--dry-run]      vectorize all finished app documents
+Usage: python vectorize.py load [--dry-run] [--test-set]   app documents (+ the 19 real step-1 test pages)
        python vectorize.py search "question" [-k 5]
 """
 import argparse
@@ -70,6 +70,27 @@ def summary_text(s):
     if s.get("reference_numbers"):
         parts.append("References: " + "; ".join(s["reference_numbers"]))
     return "\n".join(p for p in parts if p)
+
+
+def test_set_documents():
+    """The 19 real test pages from step 1 (OCR by the vision LLM), one document row per page."""
+    import csv
+    from build_viewer import date_spans, fields
+    from common import normalise_digits
+    ocr_dir = Path(CFG["paths"]["work_dir"]) / "ocr" / "llm" / "qwen3_8_27b_q4"
+    with open(Path(CFG["paths"]["data_dir"]) / "test_set.csv", encoding="utf-8") as f:
+        for t in csv.DictReader(f):
+            src = ocr_dir / f"{t['page_id']}.raw.txt"
+            if not src.exists():
+                continue
+            text = src.read_text(encoding="utf-8")
+            fl = fields(text, date_spans(normalise_digits(text)))
+            doc = {"id": f"testset-{t['page_id']}", "filename": f"{t['file']} (page {t['page']})", "created": None,
+                   "page_count": 1, "pages_read": 1, "ocr_model": "qwen3.8-27b (Kaggle, step 1 test set)",
+                   "doc_type": fl["doc_type"], "title": "", "issue_date": fl["issue_date"], "summary": None}
+            rows = [{"page": int(t["page"]), "kind": "ocr", "lang": language(c), "chunk_index": i, "content": c}
+                    for i, c in enumerate(chunk(text))]
+            yield doc, rows
 
 
 def documents():
@@ -168,8 +189,8 @@ def create_schema(conn):
     conn.commit()
 
 
-def load(dry_run):
-    items = list(documents())
+def load(dry_run, test_set=False):
+    items = list(documents()) + (list(test_set_documents()) if test_set else [])
     if not items:
         print("No finished documents in", JOBS)
         return
@@ -228,8 +249,9 @@ if __name__ == "__main__":
     sub = ap.add_subparsers(dest="cmd", required=True)
     lp = sub.add_parser("load")
     lp.add_argument("--dry-run", action="store_true", help="embed but do not write to the database")
+    lp.add_argument("--test-set", action="store_true", help="also store the 19 real test pages from step 1")
     sp = sub.add_parser("search")
     sp.add_argument("query")
     sp.add_argument("-k", type=int, default=5)
     a = ap.parse_args()
-    load(a.dry_run) if a.cmd == "load" else search(a.query, a.k)
+    load(a.dry_run, a.test_set) if a.cmd == "load" else search(a.query, a.k)
