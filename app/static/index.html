@@ -166,17 +166,17 @@ details.adv > summary { font-size: 13px; }
   <header class="top">
     <div>
       <h1>CDSCO PDF OCR</h1>
-      <p>Upload a PDF, read it with the Kaggle vision model, and review the extracted data.</p>
+      <p>Upload a PDF, read it with the AI vision model, and review the extracted data.</p>
     </div>
     <div class="conn">
-      <span class="pill" id="connpill">Kaggle model: checking…</span>
+      <span class="pill" id="connpill">AI model: checking…</span>
       <button class="btn" id="settingsbtn" type="button" aria-expanded="false">Settings</button>
     </div>
   </header>
 
   <section class="card settings" id="settings" hidden>
-    <h2>Kaggle model address</h2>
-    <label class="field" for="llmurl">Paste the address from the tunnel cell in your Kaggle notebook. It changes every time the notebook restarts.
+    <h2>AI model address</h2>
+    <label class="field" for="llmurl">Paste the ngrok (LM Studio) or tunnel (Ollama) address of the model server. The app detects the server type and model.
       <input type="url" id="llmurl" placeholder="https://name.trycloudflare.com"></label>
     <div class="actions"><button class="btn primary" id="saveurl" type="button">Save and test</button>
       <button class="btn" id="testurl" type="button">Test connection</button></div>
@@ -202,7 +202,7 @@ details.adv > summary { font-size: 13px; }
             <fieldset>
               <legend>Read the text with</legend>
               <label class="opt"><input type="radio" name="engine" id="eng-llm" value="llm" checked>
-                <span>Kaggle vision model<small>Accurate; translation and summary included. Needs the Kaggle notebook running.</small></span></label>
+                <span>AI vision model<small>Accurate; translation and summary included. Needs the model server running.</small></span></label>
               <label class="opt"><input type="radio" name="engine" id="eng-tess" value="tesseract">
                 <span>Tesseract only<small>Offline and fast, less accurate. No translation or summary.</small></span></label>
             </fieldset>
@@ -224,7 +224,7 @@ details.adv > summary { font-size: 13px; }
       <section class="card empty">
         <b>No document selected</b>
         <ol class="steps">
-          <li>Check that the Kaggle model shows <em>connected</em> (top right). If not, paste the new address in Settings.</li>
+          <li>Check that the AI model shows <em>connected</em> (top right). If not, paste the new address in Settings.</li>
           <li>Drop a PDF on the left and press <em>Start OCR</em>.</li>
           <li>Pages appear here as they finish, with the extracted dates, numbers and references.</li>
         </ol>
@@ -258,7 +258,7 @@ async function checkConn() {
     $("#llmurl").value ||= s.llm_url;
     const t = await api("/api/settings/test");
     pill.className = "pill " + (t.ok ? "ok" : "bad");
-    pill.textContent = t.ok ? "Kaggle model: connected" : "Kaggle model: not reachable";
+    pill.textContent = t.ok ? "AI model: connected" : "AI model: not reachable";
     pill.title = t.message;
     if (!t.ok) { $("#urlmsg").className = "msg err"; $("#urlmsg").textContent = t.message; }
   } catch (e) { pill.className = "pill bad"; pill.textContent = "App server not reachable"; }
@@ -357,7 +357,7 @@ function progressText(job, eta_s) {
 function summaryCard(job, ai, pages) {
   if (job.engine !== "llm") {
     return `<section class="card"><h2>Regulation summary</h2><p class="note">This document was read with Tesseract only.
-      The summary and the Hindi translation need the Kaggle model: upload it again with the Kaggle model selected.</p></section>`;
+      The summary and the Hindi translation need the AI model: upload it again with the AI model selected.</p></section>`;
   }
   if (!ai) {
     const total = job.pages.length;
@@ -402,7 +402,7 @@ function summaryCard(job, ai, pages) {
     </div>
     <div class="sec"><h3>Contacts</h3>${list(ai.contacts)}</div>
     <div class="aifoot">
-      <span>Written by the Kaggle model from the text of all ${ai._pages_covered?.length ?? ""} pages
+      <span>Written by the AI model from the text of all ${ai._pages_covered?.length ?? ""} pages
         (${esc(ai._method || "")}; Hindi pages from their English translation).${missing}
         Check important details against the complete text before relying on them.</span>
       ${unv.size ? `<span><span class="unv">Highlighted</span> values were not found in the OCR text, so the model may have

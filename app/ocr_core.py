@@ -6,7 +6,7 @@ Each job lives in jobs/{id}/:
   pages/pNNNN.png      300 dpi grayscale render (OCR input)
   pages/pNNNN.jpg      downscaled image for display
   pages/pNNNN.json     result: OCR text, marked segments, fields, Tesseract check
-One worker thread processes jobs in order (the Kaggle model handles one request at a time).
+One worker thread processes jobs in order (the model server handles one request at a time).
 Unfinished jobs are picked up again when the server restarts; finished pages are kept.
 """
 import json
@@ -51,29 +51,61 @@ def llm_url():
     return run_llm.L["url"]
 
 
-def set_llm_url(url):
-    """Save a new tunnel address to the config file and use it from now on."""
-    url = url.strip().rstrip("/")
-    if not re.match(r"^https?://[\w.-]+(:\d+)?$", url):
-        raise ValueError("Enter an address like https://name.trycloudflare.com")
+def _get_json(url):
+    req = urllib.request.Request(url, headers=run_llm.HEADERS)
+    with urllib.request.urlopen(req, timeout=15) as r:
+        return json.load(r)
+
+
+def _list_models(base):
+    """(api, [model ids]) for an Ollama or OpenAI-compatible server at base; raises if neither answers."""
+    try:
+        tags = _get_json(base + "/api/tags")
+        if isinstance(tags, dict) and "models" in tags:  # LM Studio answers unknown paths with 200 + {"error": ...}
+            return "ollama", [m["name"] for m in tags["models"]]
+    except Exception:  # noqa: BLE001 - not Ollama, try the OpenAI-compatible API
+        pass
+    data = _get_json(base + "/v1/models").get("data", [])
+    return "openai", [m["id"] for m in data if "embed" not in m["id"].lower()]
+
+
+def _save_llm(**values):
     text = CONFIG_PATH.read_text(encoding="utf-8")
-    text = re.sub(r'(?m)^(url\s*=\s*)".*"', lambda m: f'{m.group(1)}"{url}"', text, count=1)
-    CONFIG_PATH.write_text(text, encoding="utf-8")
-    run_llm.L["url"] = url
+    start = text.index("[llm]")
+    head, section = text[:start], text[start:]
+    for key, value in values.items():
+        section = re.sub(rf'(?m)^({key}\s*=\s*)".*?"', lambda m: f'{m.group(1)}"{value}"', section, count=1)
+        run_llm.L[key] = value
+    CONFIG_PATH.write_text(head + section, encoding="utf-8")
+
+
+def set_llm_url(url):
+    """Save a new model-server address (Ollama or OpenAI-compatible) and detect its type and model."""
+    url = re.sub(r"/(v1/models|v1/chat/completions|v1|api/tags|api/chat)/?$", "", url.strip().rstrip("/"))
+    if not re.match(r"^https?://[\w.-]+(:\d+)?$", url):
+        raise ValueError("Enter an address like https://name.ngrok-free.dev or https://name.trycloudflare.com")
+    try:
+        api, models = _list_models(url)
+    except Exception as e:  # noqa: BLE001
+        raise ValueError(f"No model server answers at {url} ({e}).")
+    if not models:
+        raise ValueError("The server answers but has no model loaded.")
+    model = run_llm.L["model"] if run_llm.L["model"] in models else models[0]
+    _save_llm(api=api, url=url, model=model)
     return url
 
 
 def test_llm(url=None):
-    """Check that Ollama answers at the address and serves the configured model."""
+    """Check that the model server answers and serves the configured model."""
     url = (url or llm_url()).rstrip("/")
     try:
-        with urllib.request.urlopen(url + "/api/tags", timeout=15) as r:
-            models = [m["name"] for m in json.load(r).get("models", [])]
+        api, models = _list_models(url)
     except Exception as e:  # noqa: BLE001 - shown to the user as is
-        return {"ok": False, "message": f"No answer from {url} ({e}). Restart the tunnel in Kaggle and paste the new address."}
+        return {"ok": False, "message": f"No answer from {url} ({e}). Restart the model server/tunnel and paste the new address in Settings."}
     if run_llm.L["model"] not in models:
-        return {"ok": False, "message": f"Ollama answers, but the model {run_llm.L['model']} is not loaded there."}
-    return {"ok": True, "message": "Connected. The Kaggle model is ready."}
+        return {"ok": False, "message": f"The server answers, but the model {run_llm.L['model']} is not available there "
+                                        f"(available: {', '.join(models) or 'none'})."}
+    return {"ok": True, "message": f"Connected to {run_llm.L['model']} ({'LM Studio / OpenAI API' if api == 'openai' else 'Ollama'})."}
 
 
 # ---------- job files ----------
@@ -277,8 +309,11 @@ def run_job(job_id):
                 secs = process_page(job, pdf, page_no)
             except run_llm.RETRYABLE as e:
                 update_job(job_id, status="failed", current=None,
-                           error=f"The Kaggle model stopped answering on page {page_no} ({e}). "
-                                 f"Restart the tunnel in Kaggle, paste the new address in Settings and press Resume.")
+                           error=f"The AI model stopped answering on page {page_no} ({e}). "
+                                 f"Restart the model server or tunnel, paste the new address in Settings and press Resume.")
+                return
+            except run_llm.AnswerCutOff as e:
+                update_job(job_id, status="failed", current=None, error=f"Page {page_no}: {e}")
                 return
             except Exception as e:  # noqa: BLE001 - one bad page should not stop the document
                 traceback.print_exc()
@@ -298,8 +333,11 @@ def run_job(job_id):
             make_summary(job_id)
         except run_llm.RETRYABLE as e:
             update_job(job_id, status="failed", stage_note="",
-                       error=f"All pages are read, but the Kaggle model stopped answering while writing the summary ({e}). "
-                             f"Restart the tunnel in Kaggle, paste the new address in Settings and press Resume.")
+                       error=f"All pages are read, but the AI model stopped answering while writing the summary ({e}). "
+                             f"Restart the model server or tunnel, paste the new address in Settings and press Resume.")
+            return
+        except run_llm.AnswerCutOff as e:
+            update_job(job_id, status="failed", stage_note="", error=f"Summary: {e}")
             return
     update_job(job_id, status="done", stage="done", stage_note="")
 

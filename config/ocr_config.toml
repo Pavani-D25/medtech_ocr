@@ -49,16 +49,21 @@ enabled = true
 langs   = ["en", "hi"]
 
 [llm]
-# Vision LLM served by Ollama in the team's Kaggle notebook, reached through a Cloudflare quick tunnel.
-# The quick-tunnel URL changes every time the notebook restarts: update it here.
-# Quick tunnels drop requests that send nothing for 100 s, so pages are sent as 2-3 horizontal strips
-# (cut at blank rows) with streaming on.
-url          = "https://cassette-going-stem-removable.trycloudflare.com"
-model        = "hf.co/unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M"
+# Vision LLM used for OCR, translation and summaries. Two server types are supported:
+#   api = "openai"  OpenAI-compatible /v1 API, e.g. LM Studio (current setup, reached through ngrok)
+#   api = "ollama"  Ollama /api/chat (the earlier Kaggle notebook setup)
+# The app's Settings box detects the type and model automatically when a new address is pasted.
+# Pages are sent as 2-3 horizontal strips (cut at blank rows) with streaming on, so tunnels with
+# idle timeouts do not drop the request.
+api          = "openai"
+url          = "https://nonratably-nonchronical-mayra.ngrok-free.dev"
+model        = "qwen/qwen3.8-27b"
 strip_width  = 1600   # px; each strip is resized to this width
 max_strip_h  = 1400   # px after resizing; taller pages get more strips
 temperature  = 0
-num_ctx      = 16384
+num_ctx      = 16384  # Ollama only
+max_tokens   = 3000   # longest answer allowed (OpenAI API)
+chunk_chars  = 10000  # text per summary request; fits an 8k context (LM Studio "Context Length" 8192)
 timeout_s    = 900
 retries      = 3
 prompt = """Transcribe all text in this image exactly as printed, line by line, in reading order. Keep Hindi in Devanagari and English in Latin script. Copy every digit exactly as printed; do not correct, translate, summarise or add anything. Output only the transcription."""

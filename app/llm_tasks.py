@@ -1,13 +1,12 @@
-"""Text tasks for the Kaggle LLM: translate Hindi pages, summarise a whole regulation, check the summary.
+"""Text tasks for the vision LLM: translate Hindi pages, summarise a whole regulation, check the summary.
 
-All requests stream (Cloudflare quick tunnels drop requests that are silent for 100 s) and use the same
-num_ctx as OCR so Ollama does not reload the model. Long documents are summarised in parts
-(each part fits the context window), then the part summaries are merged into one.
+All requests stream (tunnels drop requests that stay silent too long) through run_llm.stream_chat, which
+speaks Ollama or the OpenAI-compatible API (LM Studio). Long documents are summarised in parts that fit the
+model's context window, then the part summaries are merged into one.
 """
 import json
 import re
 import time
-import urllib.request
 
 import run_llm
 from common import normalise_digits
@@ -15,8 +14,10 @@ from common import normalise_digits
 L = run_llm.L
 DEVANAGARI = re.compile(r"[ऀ-ॿ]")
 LETTER = re.compile(r"[A-Za-zऀ-ॿ]")
-CHUNK_CHARS = 20000       # ~5-7k tokens of English text: leaves room for instructions and the answer
-MERGE_CHARS = 24000
+# Text per summary request; must leave room for the instructions and the answer in the model's context
+# ([llm] chunk_chars: ~10000 for an 8k context, ~20000 for 16k).
+CHUNK_CHARS = L.get("chunk_chars", 10000)
+MERGE_CHARS = L.get("chunk_chars", 10000)
 
 SUMMARY_SCHEMA = {
     "type": "object",
@@ -74,6 +75,8 @@ PART SUMMARIES (JSON):
 TRANSLATE_PROMPT = """Translate this OCR text from an Indian government document into English.
 Translate the Hindi (Devanagari) passages; keep passages that are already in English as they are.
 Keep all numbers, dates, reference numbers and names exactly as written. Keep the line structure.
+Gazette reference prefixes have fixed English equivalents; use exactly these and never swap one for another:
+सा.का.नि. = G.S.R.; का.आ. = S.O.; (अ) = (E); फा. सं. = F. No.; सं. = No.
 Do not summarise, explain or add anything. Output only the translation.
 
 TEXT:
@@ -82,25 +85,9 @@ TEXT:
 
 def chat(prompt, fmt=None, label=""):
     """One streamed, text-only request with the configured retries. Returns the reply text."""
-    body = {"model": L["model"], "stream": True, "think": False, "keep_alive": "60m",
-            "options": {"temperature": 0, "num_ctx": L["num_ctx"]},
-            "messages": [{"role": "user", "content": prompt}]}
-    if fmt is not None:
-        body["format"] = fmt
     for attempt in range(1, L["retries"] + 1):
         try:
-            req = urllib.request.Request(L["url"].rstrip("/") + "/api/chat", data=json.dumps(body).encode(),
-                                         headers={"Content-Type": "application/json"})
-            parts, done = [], False
-            with urllib.request.urlopen(req, timeout=L["timeout_s"]) as resp:
-                for line in resp:
-                    if line.strip():
-                        chunk = json.loads(line)
-                        parts.append(chunk.get("message", {}).get("content", ""))
-                        done = done or chunk.get("done", False)
-            if not done:
-                raise RuntimeError("stream ended without done=true")
-            return "".join(parts)
+            return run_llm.stream_chat(prompt, fmt=fmt)[0]
         except run_llm.RETRYABLE as e:
             print(f"  {label} attempt {attempt} failed: {e}", flush=True)
             if attempt == L["retries"]:

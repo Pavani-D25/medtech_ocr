@@ -1,4 +1,4 @@
-"""OCR with the vision LLM (Ollama on Kaggle, settings in config [llm]).
+"""OCR with the vision LLM (Ollama or an OpenAI-compatible server such as LM Studio; config [llm]).
 
 Each page image is cut into horizontal strips at blank rows (so no text line is split),
 each strip is resized to strip_width and sent with streaming on (Cloudflare quick tunnels
@@ -50,13 +50,64 @@ def split_strips(gray):
     return [gray[a:b] for a, b in cuts]
 
 
-def ask(img_png, url=None):
+HEADERS = {"Content-Type": "application/json", "ngrok-skip-browser-warning": "1"}
+
+
+class AnswerCutOff(Exception):
+    """The answer hit the token limit; retrying the same request would not help."""
+
+
+def stream_chat(prompt, img_png=None, fmt=None, url=None):
+    """One streamed chat request to the configured server; thinking off, temperature 0.
+
+    api = "ollama": Ollama /api/chat (fmt = JSON schema for structured output).
+    api = "openai": OpenAI-compatible /v1/chat/completions, e.g. LM Studio (fmt -> response_format json_schema).
+    Returns (text, meta) with meta = {prompt_eval_count, eval_count, done_reason}.
+    """
+    base = (url or L["url"]).rstrip("/")
+    if L.get("api", "ollama") == "openai":
+        content = [{"type": "text", "text": prompt}]
+        if img_png is not None:
+            content.append({"type": "image_url",
+                            "image_url": {"url": "data:image/png;base64," + base64.b64encode(img_png).decode()}})
+        body = {"model": L["model"], "stream": True, "temperature": L["temperature"], "max_tokens": L["max_tokens"],
+                "reasoning_effort": "none", "stream_options": {"include_usage": True},
+                "messages": [{"role": "user", "content": content}]}
+        if fmt is not None:
+            body["response_format"] = {"type": "json_schema", "json_schema": {"name": "result", "strict": True, "schema": fmt}}
+        req = urllib.request.Request(base + "/v1/chat/completions", data=json.dumps(body).encode(), headers=HEADERS)
+        parts, meta, finished = [], {}, False
+        with urllib.request.urlopen(req, timeout=L["timeout_s"]) as resp:
+            for line in resp:
+                line = line.decode("utf-8").strip()
+                if line == "data: [DONE]":
+                    finished = True
+                    continue
+                if not line.startswith("data:"):
+                    continue
+                chunk = json.loads(line[5:])
+                if chunk.get("usage"):
+                    meta["prompt_eval_count"] = chunk["usage"].get("prompt_tokens")
+                    meta["eval_count"] = chunk["usage"].get("completion_tokens")
+                for ch in chunk.get("choices", []):
+                    parts.append(ch.get("delta", {}).get("content") or "")
+                    if ch.get("finish_reason"):
+                        meta["done_reason"] = ch["finish_reason"]
+        if not finished and "done_reason" not in meta:
+            raise RuntimeError("stream ended before the answer was complete")
+        if meta.get("done_reason") == "length":
+            raise AnswerCutOff("The model's answer was cut off: raise the context length in LM Studio "
+                               "or lower [llm] chunk_chars in the config.")
+        return "".join(parts), meta
+
+    msg = {"role": "user", "content": prompt}
+    if img_png is not None:
+        msg["images"] = [base64.b64encode(img_png).decode()]
     body = {"model": L["model"], "stream": True, "think": False, "keep_alive": "60m",
-            "options": {"temperature": L["temperature"], "num_ctx": L["num_ctx"]},
-            "messages": [{"role": "user", "content": L["prompt"],
-                          "images": [base64.b64encode(img_png).decode()]}]}
-    req = urllib.request.Request((url or L["url"]).rstrip("/") + "/api/chat", data=json.dumps(body).encode(),
-                                 headers={"Content-Type": "application/json"})
+            "options": {"temperature": L["temperature"], "num_ctx": L["num_ctx"]}, "messages": [msg]}
+    if fmt is not None:
+        body["format"] = fmt
+    req = urllib.request.Request(base + "/api/chat", data=json.dumps(body).encode(), headers=HEADERS)
     parts, last = [], {}
     with urllib.request.urlopen(req, timeout=L["timeout_s"]) as resp:
         for line in resp:
@@ -68,6 +119,11 @@ def ask(img_png, url=None):
     if not last:
         raise RuntimeError("stream ended without done=true")
     return "".join(parts), last
+
+
+def ask(img_png, url=None):
+    """OCR one image strip."""
+    return stream_chat(L["prompt"], img_png=img_png, url=url)
 
 
 RETRYABLE = (urllib.error.URLError, TimeoutError, RuntimeError, ConnectionError)
