@@ -105,6 +105,15 @@ def test_llm(url=None):
     if run_llm.L["model"] not in models:
         return {"ok": False, "message": f"The server answers, but the model {run_llm.L['model']} is not available there "
                                         f"(available: {', '.join(models) or 'none'})."}
+    if api == "openai":  # LM Studio lists models that are not loaded; loading can still fail on the first request
+        try:
+            state = next((m.get("state") for m in _get_json(url + "/api/v0/models").get("data", [])
+                          if m.get("id") == run_llm.L["model"]), None)
+        except Exception:  # noqa: BLE001 - not LM Studio
+            state = None
+        if state == "not-loaded":
+            return {"ok": False, "message": f"LM Studio answers, but {run_llm.L['model']} is not loaded. Load it in LM Studio "
+                                            f"(if it refuses, that computer needs more free memory or a smaller model), then test again."}
     return {"ok": True, "message": f"Connected to {run_llm.L['model']} ({'LM Studio / OpenAI API' if api == 'openai' else 'Ollama'})."}
 
 

@@ -61,6 +61,20 @@ class ModelServerError(RuntimeError):
     """The server answered with an error (e.g. the model crashed). Retryable: it may recover."""
 
 
+def _open(req):
+    """urlopen that turns an HTTP error into a ModelServerError carrying the server's own explanation."""
+    try:
+        return urllib.request.urlopen(req, timeout=L["timeout_s"])
+    except urllib.error.HTTPError as e:
+        body = e.read().decode("utf-8", "replace")
+        try:
+            err = json.loads(body).get("error", body)
+            detail = err.get("message", str(err)) if isinstance(err, dict) else str(err)
+        except ValueError:
+            detail = body.strip()[:300] or e.reason
+        raise ModelServerError(f"the model server answered {e.code}: {detail}") from None
+
+
 def stream_chat(prompt, img_png=None, fmt=None, url=None):
     """One streamed chat request to the configured server; thinking off, temperature 0.
 
@@ -81,7 +95,7 @@ def stream_chat(prompt, img_png=None, fmt=None, url=None):
             body["response_format"] = {"type": "json_schema", "json_schema": {"name": "result", "strict": True, "schema": fmt}}
         req = urllib.request.Request(base + "/v1/chat/completions", data=json.dumps(body).encode(), headers=HEADERS)
         parts, meta, finished = [], {}, False
-        with urllib.request.urlopen(req, timeout=L["timeout_s"]) as resp:
+        with _open(req) as resp:
             for line in resp:
                 line = line.decode("utf-8").strip()
                 if line == "data: [DONE]":
@@ -117,7 +131,7 @@ def stream_chat(prompt, img_png=None, fmt=None, url=None):
         body["format"] = fmt
     req = urllib.request.Request(base + "/api/chat", data=json.dumps(body).encode(), headers=HEADERS)
     parts, last = [], {}
-    with urllib.request.urlopen(req, timeout=L["timeout_s"]) as resp:
+    with _open(req) as resp:
         for line in resp:
             if line.strip():
                 chunk = json.loads(line)
