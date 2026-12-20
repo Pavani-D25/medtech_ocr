@@ -93,30 +93,38 @@ def test_set_documents():
             yield doc, rows
 
 
+def job_document(d):
+    """(document row, [passage rows]) for one app job folder, or None if no page has been read."""
+    d = Path(d)
+    job = json.loads((d / "job.json").read_text(encoding="utf-8"))
+    pages = [json.loads(p.read_text(encoding="utf-8")) for p in sorted((d / "pages").glob("p*.json"))]
+    if not pages:
+        return None
+    summary = json.loads((d / "summary.json").read_text(encoding="utf-8")) if (d / "summary.json").exists() else None
+    first = next((p["fields"] for p in pages if p.get("fields")), {})
+    doc = {"id": job["id"], "filename": job["filename"], "created": job["created"], "page_count": job["page_count"],
+           "pages_read": len(pages), "ocr_model": job.get("model", ""),
+           "doc_type": (summary or {}).get("document_type") or first.get("doc_type", ""),
+           "title": (summary or {}).get("title", ""),
+           "issue_date": (summary or {}).get("date_issued") or first.get("issue_date", ""),
+           "summary": summary}
+    rows = []
+    for p in pages:
+        for i, c in enumerate(chunk(p["text"])):
+            rows.append({"page": p["page"], "kind": "ocr", "lang": language(c), "chunk_index": i, "content": c})
+        for i, c in enumerate(chunk(p.get("translation") or "")):
+            rows.append({"page": p["page"], "kind": "translation", "lang": "en", "chunk_index": i, "content": c})
+    for i, c in enumerate(chunk(summary_text(summary))):
+        rows.append({"page": None, "kind": "summary", "lang": "en", "chunk_index": i, "content": c})
+    return doc, rows
+
+
 def documents():
     """Yield (document row, [passage rows]) for every app document with at least one page read."""
     for d in sorted(p for p in JOBS.iterdir() if (p / "job.json").exists()):
-        job = json.loads((d / "job.json").read_text(encoding="utf-8"))
-        pages = [json.loads(p.read_text(encoding="utf-8")) for p in sorted((d / "pages").glob("p*.json"))]
-        if not pages:
-            continue
-        summary = json.loads((d / "summary.json").read_text(encoding="utf-8")) if (d / "summary.json").exists() else None
-        first = next((p["fields"] for p in pages if p.get("fields")), {})
-        doc = {"id": job["id"], "filename": job["filename"], "created": job["created"], "page_count": job["page_count"],
-               "pages_read": len(pages), "ocr_model": job.get("model", ""),
-               "doc_type": (summary or {}).get("document_type") or first.get("doc_type", ""),
-               "title": (summary or {}).get("title", ""),
-               "issue_date": (summary or {}).get("date_issued") or first.get("issue_date", ""),
-               "summary": summary}
-        rows = []
-        for p in pages:
-            for i, c in enumerate(chunk(p["text"])):
-                rows.append({"page": p["page"], "kind": "ocr", "lang": language(c), "chunk_index": i, "content": c})
-            for i, c in enumerate(chunk(p.get("translation") or "")):
-                rows.append({"page": p["page"], "kind": "translation", "lang": "en", "chunk_index": i, "content": c})
-        for i, c in enumerate(chunk(summary_text(summary))):
-            rows.append({"page": None, "kind": "summary", "lang": "en", "chunk_index": i, "content": c})
-        yield doc, rows
+        item = job_document(d)
+        if item:
+            yield item
 
 
 # ---------- embeddings ----------
@@ -163,7 +171,8 @@ def database_url():
             if line.strip().startswith("DATABASE_URL="):
                 url = line.split("=", 1)[1].strip().strip('"').strip("'")
     if not url:
-        sys.exit("No database connection: put DATABASE_URL=postgresql://user:password@host/dbname in D:\\medtech_ocr\\.env")
+        raise RuntimeError("No database connection: put DATABASE_URL=postgresql://user:password@host/dbname "
+                           "in D:\\medtech_ocr\\.env")
     return url
 
 
@@ -189,6 +198,40 @@ def create_schema(conn):
     conn.commit()
 
 
+def save_document(conn, doc, rows, vectors):
+    """Insert or replace one document and all its passages (one transaction)."""
+    docs, chunks = DB["documents_table"], DB["chunks_table"]
+    with conn.cursor() as cur:
+        cur.execute(f"""INSERT INTO {docs} (id, filename, created, page_count, pages_read, ocr_model, doc_type, title,
+                        issue_date, summary) VALUES (%(id)s, %(filename)s, %(created)s, %(page_count)s, %(pages_read)s,
+                        %(ocr_model)s, %(doc_type)s, %(title)s, %(issue_date)s, %(summary)s)
+                        ON CONFLICT (id) DO UPDATE SET filename = EXCLUDED.filename, page_count = EXCLUDED.page_count,
+                        pages_read = EXCLUDED.pages_read, ocr_model = EXCLUDED.ocr_model, doc_type = EXCLUDED.doc_type,
+                        title = EXCLUDED.title, issue_date = EXCLUDED.issue_date, summary = EXCLUDED.summary,
+                        loaded_at = now()""",
+                    doc | {"summary": json.dumps(doc["summary"], ensure_ascii=False) if doc["summary"] else None})
+        cur.execute(f"DELETE FROM {chunks} WHERE document_id = %s", (doc["id"],))
+        cur.executemany(f"""INSERT INTO {chunks} (document_id, page, kind, lang, chunk_index, content, embedding,
+                            embedding_model) VALUES (%s, %s, %s, %s, %s, %s, %s::vector, %s)""",
+                        [(doc["id"], r["page"], r["kind"], r["lang"], r["chunk_index"], r["content"],
+                          vec_literal(v), embedding_model_name()) for r, v in zip(rows, vectors)])
+    conn.commit()
+
+
+def store_job(job_dir):
+    """Vectorize one app document and save it (used by the app when a document finishes).
+    Returns the number of passages stored; raises on database or embedding errors."""
+    item = job_document(job_dir)
+    if not item:
+        return 0
+    doc, rows = item
+    vectors = embed([r["content"] for r in rows]) if rows else []
+    with connect() as conn:
+        create_schema(conn)
+        save_document(conn, doc, rows, vectors)
+    return len(rows)
+
+
 def load(dry_run, test_set=False):
     items = list(documents()) + (list(test_set_documents()) if test_set else [])
     if not items:
@@ -203,24 +246,8 @@ def load(dry_run, test_set=False):
         total += len(rows)
         print(f"{doc['filename']}: {doc['pages_read']} pages -> {len(rows)} passages "
               f"({sum(r['kind'] == 'translation' for r in rows)} translated, {sum(r['kind'] == 'summary' for r in rows)} summary)")
-        if dry_run:
-            continue
-        docs, chunks = DB["documents_table"], DB["chunks_table"]
-        with conn.cursor() as cur:
-            cur.execute(f"""INSERT INTO {docs} (id, filename, created, page_count, pages_read, ocr_model, doc_type, title,
-                            issue_date, summary) VALUES (%(id)s, %(filename)s, %(created)s, %(page_count)s, %(pages_read)s,
-                            %(ocr_model)s, %(doc_type)s, %(title)s, %(issue_date)s, %(summary)s)
-                            ON CONFLICT (id) DO UPDATE SET filename = EXCLUDED.filename, page_count = EXCLUDED.page_count,
-                            pages_read = EXCLUDED.pages_read, ocr_model = EXCLUDED.ocr_model, doc_type = EXCLUDED.doc_type,
-                            title = EXCLUDED.title, issue_date = EXCLUDED.issue_date, summary = EXCLUDED.summary,
-                            loaded_at = now()""",
-                        doc | {"summary": json.dumps(doc["summary"], ensure_ascii=False) if doc["summary"] else None})
-            cur.execute(f"DELETE FROM {chunks} WHERE document_id = %s", (doc["id"],))
-            cur.executemany(f"""INSERT INTO {chunks} (document_id, page, kind, lang, chunk_index, content, embedding,
-                                embedding_model) VALUES (%s, %s, %s, %s, %s, %s, %s::vector, %s)""",
-                            [(doc["id"], r["page"], r["kind"], r["lang"], r["chunk_index"], r["content"],
-                              vec_literal(v), embedding_model_name()) for r, v in zip(rows, vectors)])
-        conn.commit()
+        if not dry_run:
+            save_document(conn, doc, rows, vectors)
     if conn:
         with conn.cursor() as cur:
             cur.execute(f"SELECT count(*), count(DISTINCT document_id) FROM {DB['chunks_table']}")
@@ -254,4 +281,7 @@ if __name__ == "__main__":
     sp.add_argument("query")
     sp.add_argument("-k", type=int, default=5)
     a = ap.parse_args()
-    load(a.dry_run, a.test_set) if a.cmd == "load" else search(a.query, a.k)
+    try:
+        load(a.dry_run, a.test_set) if a.cmd == "load" else search(a.query, a.k)
+    except RuntimeError as e:
+        sys.exit(str(e))

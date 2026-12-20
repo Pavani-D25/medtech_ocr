@@ -97,6 +97,16 @@ def resume(job_id):
     return jsonify(core.read_job(job_id))
 
 
+@app.post("/api/jobs/<job_id>/save-db")
+def save_db(job_id):
+    job_or_404(job_id)
+    try:
+        core.save_to_db_async(job_id)
+    except ValueError as e:
+        abort(400, str(e))
+    return jsonify(core.read_job(job_id))
+
+
 @app.get("/api/jobs/<job_id>/pages/<int:page_no>.jpg")
 def page_image(job_id, page_no):
     img = job_or_404(job_id) / "pages" / f"p{page_no:04d}.jpg"

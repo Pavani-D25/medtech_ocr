@@ -16,6 +16,7 @@ host           = "127.0.0.1"   # localhost only; share through ngrok with --basi
 port           = 8765
 render_dpi     = 300
 max_upload_mb  = 200
+auto_save_db   = true   # store finished documents with vectors in PostgreSQL (scripts/vectorize.py)
 
 [tesseract]
 exe          = "D:/tesseract/Library/bin/tesseract.exe"

@@ -349,6 +349,40 @@ def run_job(job_id):
             update_job(job_id, status="failed", stage_note="", error=f"Summary: {e}")
             return
     update_job(job_id, status="done", stage="done", stage_note="")
+    if CFG["app"].get("auto_save_db", True):
+        save_to_db(job_id)
+
+
+def save_to_db(job_id):
+    """Vectorize a finished document and store it in PostgreSQL (scripts/vectorize.py). Starts the project's
+    database if it is not running. A failure is recorded on the job and never changes the OCR result."""
+    update_job(job_id, db={"status": "saving", "passages": 0, "error": "", "at": ""})
+    try:
+        import localdb
+        import vectorize
+        try:
+            if localdb.env().get("PG_BIN") and not localdb.status():
+                localdb.start()
+        except SystemExit as e:  # localdb reports problems with sys.exit
+            raise RuntimeError(f"the database could not be started: {e}") from None
+        n = vectorize.store_job(JOBS / job_id)
+        update_job(job_id, db={"status": "saved", "passages": n, "error": "",
+                               "at": datetime.now().isoformat(timespec="seconds")})
+    except Exception as e:  # noqa: BLE001 - shown on the page; the OCR result stays valid
+        traceback.print_exc()
+        msg = str(e).splitlines()[0][:300] if str(e) else type(e).__name__
+        if "connection" in msg.lower() and "refused" in msg.lower():
+            msg = "the database is not running (start it with scripts\\localdb.py start)"
+        update_job(job_id, db={"status": "failed", "passages": 0, "error": msg, "at": ""})
+
+
+def save_to_db_async(job_id):
+    """Retry from the page: queue a database save without blocking the request."""
+    job = read_job(job_id)
+    if job["status"] != "done":
+        raise ValueError("Only finished documents can be saved to the database.")
+    update_job(job_id, db={"status": "saving", "passages": 0, "error": "", "at": ""})
+    threading.Thread(target=save_to_db, args=(job_id,), daemon=True).start()
 
 
 def make_summary(job_id):

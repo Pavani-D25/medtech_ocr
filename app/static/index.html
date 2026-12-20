@@ -332,15 +332,27 @@ async function refreshJob() {
   // Redraw only when progress changed, so polling does not reset scrolling while reading.
   const j = state.detail.job;
   const sig = JSON.stringify([j.id, j.status, j.done.length, Object.keys(j.failed), j.current, j.error, j.stage, j.stage_note,
-    !!state.detail.ai_summary, state.detail.eta_s]);
+    !!state.detail.ai_summary, state.detail.eta_s, j.db]);
   if (sig !== state.sig) { state.sig = sig; renderJob(); }
-  if (j.status === "queued" || j.status === "running") { state.timer = setTimeout(() => { refreshJob(); loadHistory(); }, 4000); }
+  // keep polling while reading, and while the finished document is being saved to the database
+  if (j.status === "queued" || j.status === "running" || j.db?.status === "saving")
+    state.timer = setTimeout(() => { refreshJob(); loadHistory(); }, 4000);
 }
 
 function list(items, empty = "Not stated") {
   return items?.length ? `<ul>${items.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : `<span class="none">${empty}</span>`;
 }
 const pageRefs = pages => (pages || []).filter(n => n > 0).map(n => `<button type="button" class="pref" data-goto="${n}">p.${n}</button>`).join("");
+
+function dbStatus(job) {
+  if (job.status !== "done") return "";
+  const db = job.db;
+  if (!db) return '<span class="actions"><span class="pill">Not in the database yet</span><button class="btn" type="button" id="savedbbtn">Save to database</button></span>';
+  if (db.status === "saving") return '<span class="pill run">Saving to database…</span>';
+  if (db.status === "saved") return `<span class="pill ok" title="Saved ${esc(db.at.replace("T", " "))}">Saved to database · ${db.passages} passages with vectors</span>`;
+  return `<span class="actions"><span class="pill bad" title="${esc(db.error)}">Not saved to database: ${esc(db.error)}</span>
+    <button class="btn" type="button" id="savedbbtn">Save to database</button></span>`;
+}
 
 function progressText(job, eta_s) {
   const total = job.pages.length, done = job.done.length;
@@ -456,7 +468,8 @@ function renderJob() {
           ${pages.length ? `<a class="btn" href="/api/jobs/${job.id}/export.json">Download JSON</a><a class="btn" href="/api/jobs/${job.id}/export.txt">Download text</a>` : ""}
         </div></div>
       ${job.error ? `<div class="banner">${esc(job.error)}</div>` : ""}
-      <div class="note">${esc(job.model)} · ${job.page_count}-page PDF${total < job.page_count ? ` · ${total} pages selected` : ""}</div>
+      <div class="r"><div class="note">${esc(job.model)} · ${job.page_count}-page PDF${total < job.page_count ? ` · ${total} pages selected` : ""}</div>
+        ${dbStatus(job)}</div>
     </section>
     ${summaryCard(job, ai_summary, pages)}
     ${pages.length ? `
@@ -480,6 +493,10 @@ function renderJob() {
     </details></section>` : ""}`;
   $("#cancelbtn")?.addEventListener("click", async () => { await api(`/api/jobs/${job.id}/cancel`, { method: "POST" }); refreshJob(); loadHistory(); });
   $("#resumebtn")?.addEventListener("click", async () => { await api(`/api/jobs/${job.id}/resume`, { method: "POST" }); refreshJob(); loadHistory(); });
+  $("#savedbbtn")?.addEventListener("click", async () => {
+    try { await api(`/api/jobs/${job.id}/save-db`, { method: "POST" }); } catch (e) { /* shown by the next refresh */ }
+    state.sig = null; refreshJob();
+  });
 }
 
 function chipList(items, cls = "") {
