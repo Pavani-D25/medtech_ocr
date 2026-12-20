@@ -8,3 +8,6 @@ numpy
 paddlepaddle
 paddleocr
 easyocr
+flask
+fastembed
+psycopg[binary]

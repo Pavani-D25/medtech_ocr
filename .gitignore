@@ -14,3 +14,6 @@ testset/synthetic/*.png
 
 # Web app uploads and results
 jobs/
+
+# Secrets (database connection string)
+.env

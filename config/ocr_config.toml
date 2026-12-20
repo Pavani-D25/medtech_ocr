@@ -72,3 +72,16 @@ prompt = """Transcribe all text in this image exactly as printed, line by line, 
 enabled = true
 langs   = ["hi", "en"]
 gpu     = false
+
+[embeddings]
+# Local CPU embedding model (fastembed / ONNX, no torch, no LLM needed). Multilingual: Hindi + English.
+model        = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+dim          = 384
+cache_dir    = "D:/medtech_ocr/.cache/models/fastembed"
+chunk_chars  = 450    # the model reads ~128 tokens; longer passages would be cut off
+overlap      = 60
+
+[db]
+# The connection string is NOT stored here: put DATABASE_URL=postgresql://... in D:\medtech_ocr\.env (not in git).
+documents_table = "ocr_documents"
+chunks_table    = "ocr_chunks"
